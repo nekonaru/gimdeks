@@ -4,6 +4,21 @@ Semua perubahan penting proyek ini didokumentasikan di sini. Formatnya berdasark
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mengikuti
 [Semantic Versioning](https://semver.org/).
 
+## v4.1.0
+
+Perdalam perawatan: abaikan temuan, pertahankan pasangan duplikat, dan simulasikan pemindahan storage sebelum menjalankannya.
+
+## Fitur baru
+
+- **Abaikan temuan Pemeriksaan.** Temuan bisa disembunyikan dengan satu klik. Kunci yang diabaikan disimpan lokal beserta alasannya dan hilang dari scan berikutnya sampai kondisinya berubah.
+- **Simpan keduanya pada duplikat.** Grup duplikat bisa ditandai sebagai disengaja. Semua pasangan dalam grup tidak muncul lagi pada scan duplikat.
+- **Tingkat keyakinan duplikat.** Grup diberi label Persis atau Kemungkinan agar kekuatan cocokan terlihat.
+- **Simulasi pindah.** Memindahkan game antar storage kini menampilkan jumlah GB yang ditambahkan dan total storage tujuan, dengan peringatan jika melewati batas.
+
+## Peningkatan
+
+- **Skema versi 9.** Menambah tabel untuk temuan yang diabaikan, pengecualian duplikat, dan metadata backup dengan backup upgrade otomatis yang sudah ada.
+
 ## v4.0.0
 
 Pendalaman fitur yang sudah ada. Tidak ada modul baru, hanya import lebih aman, daftar game lebih fleksibel, dan peluncuran lebih bisa diprediksi.

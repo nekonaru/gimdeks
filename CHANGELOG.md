@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## v4.1.0
+
+Deepen maintenance: ignore findings, keep duplicate pairs, and simulate storage moves before committing.
+
+## New features
+
+- **Ignore health findings.** A finding can be hidden with one click. Ignored keys are stored locally with a reason and disappear from future scans until conditions change.
+- **Keep both duplicates.** A duplicate group can be marked as intentional. All pairs in that group are excluded from future duplicate scans.
+- **Duplicate confidence.** Groups are labelled Exact or Likely so you can see how strong the match is.
+- **Move simulation.** Moving games between storages now shows how many GB will be added and what the target total would become, with a warning if it passes the limit.
+
+## Improvements
+
+- **Schema version 9.** Adds tables for ignored findings, duplicate exceptions, and backup metadata with the existing automatic upgrade backup.
+
 ## v4.0.0
 
 Deepen the features that already exist. No new modules, just safer import, a more flexible game list, and more predictable launching.

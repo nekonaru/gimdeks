@@ -24,7 +24,7 @@ public sealed class ExtendedDataTests : IDisposable
 
         using var connection = factory.CreateConnection();
         var version = connection.ExecuteScalar<long>("PRAGMA user_version;");
-        Assert.Equal(8, version);
+        Assert.Equal(9, version);
 
         var tables = connection.Query<string>(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('sesi_main','catatan_game','gambar_game','preset_filter','histori_import','snapshot_kapasitas');").ToList();
@@ -39,6 +39,9 @@ public sealed class ExtendedDataTests : IDisposable
         var v8Tables = connection.Query<string>(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('aturan_otomatis','save_game','mod_game');").ToList();
         Assert.Equal(3, v8Tables.Count);
+        var v9Tables = connection.Query<string>(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('health_ignore','duplicate_exception','backup_meta');").ToList();
+        Assert.Equal(3, v9Tables.Count);
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
     }
 

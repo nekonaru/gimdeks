@@ -601,4 +601,10 @@ Data yang dikirim ke internet hanya judul game. Lanjutkan?</sys:String>
   <sys:String x:Key="Ui_Detail_DryRun">Uji kering: {0} | argumen {1} | folder {2}</sys:String>
   <sys:String x:Key="Ui_Detail_DryRunInvalid">EXECUTABLE TIDAK VALID</sys:String>
   <sys:String x:Key="Ui_Settings_WeeklyGoalHint">Target main mingguan dalam menit. Nol menonaktifkan.</sys:String>
+  <sys:String x:Key="Ui_Health_Ignore">Abaikan</sys:String>
+  <sys:String x:Key="Ui_Duplicate_Exact">Persis</sys:String>
+  <sys:String x:Key="Ui_Duplicate_Likely">Kemungkinan</sys:String>
+  <sys:String x:Key="Ui_Duplicates_Ignore">Simpan keduanya</sys:String>
+  <sys:String x:Key="Ui_Storage_MoveSimulate">Pindahkan {0} game ke {1}. Menambah {2} GB, target akan memuat {3} GB.</sys:String>
+  <sys:String x:Key="Ui_Storage_MoveOverLimit">Ini akan melewati batas storage tujuan.</sys:String>
 </ResourceDictionary>

@@ -177,6 +177,45 @@ public sealed class ImportHistoryRepository(SqliteConnectionFactory factory) : I
     }
 }
 
+public sealed class MaintenanceRepository(SqliteConnectionFactory factory) : IMaintenanceRepository
+{
+    public async Task<IReadOnlyList<string>> GetIgnoresAsync(CancellationToken ct = default)
+    {
+        using var connection = factory.CreateConnection();
+        return (await connection.QueryAsync<string>(new CommandDefinition(
+            "SELECT item_key FROM health_ignore;", cancellationToken: ct))).ToList();
+    }
+
+    public async Task AddIgnoreAsync(string key, string alasan, CancellationToken ct = default)
+    {
+        using var connection = factory.CreateConnection();
+        await connection.ExecuteAsync(new CommandDefinition(
+            "INSERT OR REPLACE INTO health_ignore (item_key, alasan) VALUES (@Key, @Alasan);",
+            new { Key = key, Alasan = alasan }, cancellationToken: ct));
+    }
+
+    public async Task RemoveIgnoreAsync(string key, CancellationToken ct = default)
+    {
+        using var connection = factory.CreateConnection();
+        await connection.ExecuteAsync(new CommandDefinition("DELETE FROM health_ignore WHERE item_key = @Key;", new { Key = key }));
+    }
+
+    public async Task<IReadOnlyList<(long A, long B)>> GetDuplicateExceptionsAsync(CancellationToken ct = default)
+    {
+        using var connection = factory.CreateConnection();
+        var rows = await connection.QueryAsync(new CommandDefinition("SELECT game_a, game_b FROM duplicate_exception;", cancellationToken: ct));
+        return rows.Select(r => ((long)r.game_a, (long)r.game_b)).ToList();
+    }
+
+    public async Task AddDuplicateExceptionAsync(long a, long b, CancellationToken ct = default)
+    {
+        using var connection = factory.CreateConnection();
+        await connection.ExecuteAsync(new CommandDefinition(
+            "INSERT OR IGNORE INTO duplicate_exception (game_a, game_b) VALUES (@A, @B);",
+            new { A = Math.Min(a, b), B = Math.Max(a, b) }, cancellationToken: ct));
+    }
+}
+
 public sealed class AutomationRuleRepository(SqliteConnectionFactory factory) : IAutomationRuleRepository
 {
     public async Task<IReadOnlyList<AutomationRule>> GetAllAsync(CancellationToken ct = default)
@@ -399,5 +438,6 @@ public sealed class CapacitySnapshotRepository(SqliteConnectionFactory factory) 
             (int)r.jumlah_game, Convert.ToDouble(r.total_gb, System.Globalization.CultureInfo.InvariantCulture))).ToList();
     }
 }
+
 
 

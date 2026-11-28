@@ -27,6 +27,8 @@ public sealed class HealthIssue
         HealthSeverity.Warning => Services.Loc.Get("Ui_Health_Warning"),
         _ => Services.Loc.Get("Ui_Health_Info"),
     };
+
+    public string Key => $"{TargetPage}|{TargetId}|{Title}|{Detail}";
 }
 
 public partial class HealthViewModel : ObservableObject, IRefreshable
@@ -37,6 +39,7 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
     private readonly Services.DriveService _driveService;
     private readonly DatabaseBackupService _backup;
     private readonly Services.AppSettingsService _settings;
+    private readonly IMaintenanceRepository _maintenance;
 
     public HealthViewModel(
         IGameRepository games,
@@ -44,7 +47,8 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
         IDriveLinkRepository links,
         Services.DriveService driveService,
         DatabaseBackupService backup,
-        Services.AppSettingsService settings)
+        Services.AppSettingsService settings,
+        IMaintenanceRepository maintenance)
     {
         _games = games;
         _storages = storages;
@@ -52,6 +56,7 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
         _driveService = driveService;
         _backup = backup;
         _settings = settings;
+        _maintenance = maintenance;
     }
 
     [ObservableProperty]
@@ -73,6 +78,7 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
         var driveByLetter = _driveService.GetReadyDrives()
             .ToDictionary(d => d.Letter, StringComparer.OrdinalIgnoreCase);
         var threshold = _settings.Load().LowSpaceThresholdGb;
+        var ignores = (await _maintenance.GetIgnoresAsync()).ToHashSet();
 
         Issues.Clear();
 
@@ -216,10 +222,26 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
             });
         }
 
+        foreach (var issue in Issues.Where(i => ignores.Contains(i.Key)).ToList())
+        {
+            Issues.Remove(issue);
+        }
+
         var warnings = Issues.Count(i => i.Severity == HealthSeverity.Warning);
         SummaryText = Issues.Count == 0
             ? Services.Loc.Get("Ui_Health_AllGood")
             : Services.Loc.Format("Ui_Health_Summary", warnings, Issues.Count - warnings);
+    }
+
+    [RelayCommand]
+    private async Task IgnoreAsync(HealthIssue? issue)
+    {
+        if (issue is null)
+        {
+            return;
+        }
+        await _maintenance.AddIgnoreAsync(issue.Key, issue.Title);
+        await RefreshInternalAsync();
     }
 
     [RelayCommand]

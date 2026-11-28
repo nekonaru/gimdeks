@@ -84,6 +84,7 @@ public partial class App : Application
         services.AddSingleton<IAutomationRuleRepository, AutomationRuleRepository>();
         services.AddSingleton<ISaveGameRepository, SaveGameRepository>();
         services.AddSingleton<IModRepository, ModRepository>();
+        services.AddSingleton<IMaintenanceRepository, MaintenanceRepository>();
         services.AddSingleton<SessionTrackerService>();
         services.AddSingleton<UndoRedoService>();
         services.AddSingleton<ExcelImporter>();
