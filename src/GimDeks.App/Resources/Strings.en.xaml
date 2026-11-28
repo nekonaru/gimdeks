@@ -607,4 +607,15 @@ Only the game title is sent to the internet. Continue?</sys:String>
   <sys:String x:Key="Ui_Duplicates_Ignore">Keep both</sys:String>
   <sys:String x:Key="Ui_Storage_MoveSimulate">Move {0} games to {1}. Adding {2} GB, target would hold {3} GB.</sys:String>
   <sys:String x:Key="Ui_Storage_MoveOverLimit">This would pass the target limit.</sys:String>
+  <sys:String x:Key="Ui_Settings_FontScaleHint">Font scale percent, 100 to 150</sys:String>
+  <sys:String x:Key="Ui_Settings_HighContrast">High contrast text and borders</sys:String>
+  <sys:String x:Key="Ui_Auto_Preview">Preview</sys:String>
+  <sys:String x:Key="Ui_Auto_PreviewResult">{0} games would change: {1}</sys:String>
+  <sys:String x:Key="Ui_Auto_NoPreview">No game would change.</sys:String>
+  <sys:String x:Key="Ui_Activity_FilterHint">Filter by action or detail</sys:String>
+  <sys:String x:Key="Ui_Activity_Export">Export CSV</sys:String>
+  <sys:String x:Key="Ui_Activity_Exported">Activity exported.</sys:String>
+  <sys:String x:Key="Ui_Settings_Tags">Manage tags</sys:String>
+  <sys:String x:Key="Ui_Settings_Rename">Rename</sys:String>
+  <sys:String x:Key="Ui_Settings_Merge">Merge</sys:String>
 </ResourceDictionary>

@@ -1,6 +1,7 @@
 <UserControl x:Class="GimDeks.App.Views.ActivityPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:vm="clr-namespace:GimDeks.App.ViewModels">
     <Grid Margin="24,20">
         <Grid.RowDefinitions>
@@ -9,6 +10,13 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <TextBlock Text="{DynamicResource Ui_Activity_Title}" FontSize="30" FontWeight="SemiBold" />
+        <Grid Margin="0,10,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <TextBox Text="{Binding ActionFilter, UpdateSourceTrigger=PropertyChanged}"
+                     materialDesign:HintAssist.Hint="{DynamicResource Ui_Activity_FilterHint}" />
+            <Button Grid.Column="1" Content="{DynamicResource Ui_Activity_Export}" Style="{StaticResource MaterialDesignOutlinedButton}"
+                    Command="{Binding ExportCsvCommand}" Margin="8,0,0,0" />
+        </Grid>
         <DataGrid Grid.Row="1" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True"
                   Margin="0,16,0,0" HeadersVisibility="Column" Background="Transparent"
                   RowBackground="Transparent" AlternatingRowBackground="#121A18" GridLinesVisibility="Horizontal">

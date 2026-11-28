@@ -78,6 +78,15 @@ public partial class AutomationViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
+    private async Task PreviewAsync()
+    {
+        var names = await Task.Run(() => _service.PreviewAsync());
+        StatusText = names.Count == 0
+            ? Services.Loc.Get("Ui_Auto_NoPreview")
+            : Services.Loc.Format("Ui_Auto_PreviewResult", names.Count, string.Join(", ", names.Take(5)));
+    }
+
+    [RelayCommand]
     private async Task RunAsync()
     {
         var changed = await Task.Run(() => _service.ApplyAsync());

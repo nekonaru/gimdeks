@@ -121,6 +121,27 @@ public sealed class TagRepository : ITagRepository
         return result;
     }
 
+    public async Task RenameAsync(long id, string nama, CancellationToken ct = default)
+    {
+        using var connection = _factory.CreateConnection();
+        await connection.ExecuteAsync(new CommandDefinition("UPDATE tag SET nama = @Nama WHERE id = @Id;",
+            new { Nama = nama.Trim(), Id = id }, cancellationToken: ct));
+    }
+
+    public async Task MergeAsync(long sourceId, long targetId, CancellationToken ct = default)
+    {
+        using var connection = _factory.CreateConnection();
+        using var transaction = connection.BeginTransaction();
+        await connection.ExecuteAsync(new CommandDefinition(
+            "INSERT OR IGNORE INTO game_tag (game_id, tag_id) SELECT game_id, @Target FROM game_tag WHERE tag_id = @Source;",
+            new { Target = targetId, Source = sourceId }, transaction, cancellationToken: ct));
+        await connection.ExecuteAsync(new CommandDefinition("DELETE FROM game_tag WHERE tag_id = @Source;",
+            new { Source = sourceId }, transaction, cancellationToken: ct));
+        await connection.ExecuteAsync(new CommandDefinition("DELETE FROM tag WHERE id = @Source;",
+            new { Source = sourceId }, transaction, cancellationToken: ct));
+        transaction.Commit();
+    }
+
     public async Task SetTagsForGamesBatchAsync(IReadOnlyList<(long GameId, long TagId)> pairs, CancellationToken ct = default)
     {
         if (pairs.Count == 0)

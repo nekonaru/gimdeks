@@ -607,4 +607,15 @@ Data yang dikirim ke internet hanya judul game. Lanjutkan?</sys:String>
   <sys:String x:Key="Ui_Duplicates_Ignore">Simpan keduanya</sys:String>
   <sys:String x:Key="Ui_Storage_MoveSimulate">Pindahkan {0} game ke {1}. Menambah {2} GB, target akan memuat {3} GB.</sys:String>
   <sys:String x:Key="Ui_Storage_MoveOverLimit">Ini akan melewati batas storage tujuan.</sys:String>
+  <sys:String x:Key="Ui_Settings_FontScaleHint">Persentase skala font, 100 sampai 150</sys:String>
+  <sys:String x:Key="Ui_Settings_HighContrast">Teks dan garis kontras tinggi</sys:String>
+  <sys:String x:Key="Ui_Auto_Preview">Pratinjau</sys:String>
+  <sys:String x:Key="Ui_Auto_PreviewResult">{0} game akan berubah: {1}</sys:String>
+  <sys:String x:Key="Ui_Auto_NoPreview">Tidak ada game yang berubah.</sys:String>
+  <sys:String x:Key="Ui_Activity_FilterHint">Saring berdasarkan aksi atau detail</sys:String>
+  <sys:String x:Key="Ui_Activity_Export">Ekspor CSV</sys:String>
+  <sys:String x:Key="Ui_Activity_Exported">Aktivitas diekspor.</sys:String>
+  <sys:String x:Key="Ui_Settings_Tags">Kelola tag</sys:String>
+  <sys:String x:Key="Ui_Settings_Rename">Ubah nama</sys:String>
+  <sys:String x:Key="Ui_Settings_Merge">Gabung</sys:String>
 </ResourceDictionary>

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GimDeks.App.Services;
@@ -6,19 +7,27 @@ using GimDeks.Core.Rules;
 
 namespace GimDeks.App.ViewModels;
 
+public sealed class TagManagerRow
+{
+    public required GimDeks.Core.Models.Tag Tag { get; init; }
+    public string EditName { get; set; } = "";
+}
+
 public partial class SettingsViewModel : ObservableObject, IRefreshable
 {
     private readonly AppSettingsService _settings;
     private readonly ThemingService _theming;
     private readonly LocalizationService _localization;
     private readonly ICustomFieldRepository _fields;
+    private readonly ITagRepository _tags;
 
-    public SettingsViewModel(AppSettingsService settings, ThemingService theming, LocalizationService localization, ICustomFieldRepository fields)
+    public SettingsViewModel(AppSettingsService settings, ThemingService theming, LocalizationService localization, ICustomFieldRepository fields, ITagRepository tags)
     {
         _settings = settings;
         _theming = theming;
         _localization = localization;
         _fields = fields;
+        _tags = tags;
     }
 
     [ObservableProperty]
@@ -29,6 +38,12 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
 
     [ObservableProperty]
     private string _weeklyGoal = "";
+
+    [ObservableProperty]
+    private string _fontScale = "100";
+
+    [ObservableProperty]
+    private bool _highContrast;
 
     [ObservableProperty]
     private bool _isLightTheme;
@@ -44,6 +59,7 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
 
     public IReadOnlyList<CustomField> Fields { get; private set; } = Array.Empty<CustomField>();
     public IReadOnlyList<string> FieldTypes { get; } = new[] { "text", "number", "date", "choice" };
+    public ObservableCollection<TagManagerRow> Tags { get; } = new();
 
     public string LanguageText => string.Equals(_localization.CurrentLanguage, "en", StringComparison.OrdinalIgnoreCase)
         ? Loc.Get("Ui_English") : Loc.Get("Ui_Indonesian");
@@ -54,8 +70,16 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
         LowSpaceThreshold = settings.LowSpaceThresholdGb?.ToString("0", AppCulture.Current) ?? "";
         BackupRetention = settings.BackupRetention.ToString(AppCulture.Current);
         WeeklyGoal = settings.WeeklyGoalMinutes.ToString(AppCulture.Current);
+        FontScale = settings.FontScalePercent.ToString(AppCulture.Current);
+        HighContrast = settings.HighContrast;
         IsLightTheme = settings.IsLightTheme;
         Fields = await Task.Run(() => _fields.GetAllAsync());
+        Tags.Clear();
+        var allTags = await Task.Run(() => _tags.GetAllAsync());
+        foreach (var tag in allTags)
+        {
+            Tags.Add(new TagManagerRow { Tag = tag, EditName = tag.Nama });
+        }
         OnPropertyChanged(nameof(LanguageText));
     }
 
@@ -80,13 +104,46 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
             return;
         }
         settings.IsLightTheme = IsLightTheme;
+        if (int.TryParse(FontScale.Trim(), out var scale) && scale is >= 100 and <= 150)
+        {
+            settings.FontScalePercent = scale;
+        }
+        settings.HighContrast = HighContrast;
         if (int.TryParse(WeeklyGoal.Trim(), out var goal) && goal is >= 0 and <= 100000)
         {
             settings.WeeklyGoalMinutes = goal;
         }
         _settings.Save(settings);
+        (System.Windows.Application.Current.MainWindow as Views.MainWindow)?.ApplyAccessibility(settings);
         _theming.Apply(IsLightTheme);
         StatusText = Loc.Get("Ui_Settings_Saved");
+    }
+
+    [RelayCommand]
+    private async Task RenameTagAsync(TagManagerRow? row)
+    {
+        if (row is null || string.IsNullOrWhiteSpace(row.EditName))
+        {
+            return;
+        }
+        await _tags.RenameAsync(row.Tag.Id, row.EditName);
+        await RefreshAsync();
+    }
+
+    [RelayCommand]
+    private async Task MergeTagAsync(TagManagerRow? row)
+    {
+        if (row is null || Tags.Count < 2)
+        {
+            return;
+        }
+        var target = Tags.FirstOrDefault(t => t.Tag.Id != row.Tag.Id);
+        if (target is null)
+        {
+            return;
+        }
+        await _tags.MergeAsync(row.Tag.Id, target.Tag.Id);
+        await RefreshAsync();
     }
 
     [RelayCommand]

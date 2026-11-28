@@ -79,6 +79,8 @@ GimDeks mengelola koleksi game di banyak drive (HDD eksternal, HDD laptop, dan S
 | --- | --- |
 | **Dashboard** | Satu kartu per storage: jumlah game, total GB, sisa ruang, progress bar, dan lencana peringatan saat melebihi batas. |
 | **Daftar Game** | Tabel yang bisa diurutkan, dicari, dan difilter (status, storage, rentang ukuran) dengan virtualisasi untuk ribuan game. |
+| **Kelola tag** | Ubah nama atau gabungkan tag sambil menjaga tautan pada game. |
+| **Kontrol aksesibilitas** | Skala font UI 100 sampai 150 persen dan mode kontras tinggi. |
 | **Abaikan temuan** | Sembunyikan temuan kesehatan yang sudah diketahui dan pertahankan pasangan duplikat yang disengaja. |
 | **Simulasi pindah** | Lihat kapasitas storage tujuan sebelum memindahkan game. |
 | **Batalkan import terakhir** | Pulihkan snapshot otomatis yang dibuat sebelum import terbaru. |
