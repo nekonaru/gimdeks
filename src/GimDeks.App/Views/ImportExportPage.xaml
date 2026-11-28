@@ -127,6 +127,8 @@
             <Border Background="{DynamicResource MaterialDesign.Brush.Card.Background}" CornerRadius="12" Padding="18">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Ui_Import_History}" FontSize="11" Opacity="0.6" />
+                    <Button Content="{DynamicResource Ui_Import_Undo}" Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Command="{Binding UndoLastImportCommand}" HorizontalAlignment="Right" Margin="0,-24,0,6" />
                     <DataGrid ItemsSource="{Binding History}" AutoGenerateColumns="False" IsReadOnly="True"
                               Height="120" Margin="0,8,0,0" HeadersVisibility="Column"
                               Background="Transparent" RowBackground="Transparent" GridLinesVisibility="Horizontal">

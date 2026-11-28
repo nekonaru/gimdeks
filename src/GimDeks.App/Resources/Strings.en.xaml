@@ -589,4 +589,16 @@ Only the game title is sent to the internet. Continue?</sys:String>
   <sys:String x:Key="Ui_Detail_ModPath">Local mod path</sys:String>
   <sys:String x:Key="Ui_Detail_AddMod">Add mod</sys:String>
   <sys:String x:Key="Ui_Dashboard_Chart">Capacity by storage</sys:String>
+  <sys:String x:Key="Ui_Import_Undo">Undo last import</sys:String>
+  <sys:String x:Key="Ui_Import_NoHistory">No import history yet.</sys:String>
+  <sys:String x:Key="Ui_Import_UndoNoBackup">The backup for this import is no longer available.</sys:String>
+  <sys:String x:Key="Ui_Import_UndoTitle">Undo import</sys:String>
+  <sys:String x:Key="Ui_Import_UndoConfirm">Restore the database to the state before import {0}?</sys:String>
+  <sys:String x:Key="Ui_Import_UndoDone">Import undone. Data restored.</sys:String>
+  <sys:String x:Key="Ui_Import_UndoFailed">Undo failed: {0}</sys:String>
+  <sys:String x:Key="Ui_GameList_ExportView">Export current view</sys:String>
+  <sys:String x:Key="Ui_Detail_Test">Test</sys:String>
+  <sys:String x:Key="Ui_Detail_DryRun">Dry run: {0} | args {1} | folder {2}</sys:String>
+  <sys:String x:Key="Ui_Detail_DryRunInvalid">INVALID EXECUTABLE</sys:String>
+  <sys:String x:Key="Ui_Settings_WeeklyGoalHint">Weekly play goal in minutes. Zero disables it.</sys:String>
 </ResourceDictionary>

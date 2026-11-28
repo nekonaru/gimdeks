@@ -28,6 +28,9 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
     private string _backupRetention = "";
 
     [ObservableProperty]
+    private string _weeklyGoal = "";
+
+    [ObservableProperty]
     private bool _isLightTheme;
 
     [ObservableProperty]
@@ -50,6 +53,7 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
         var settings = _settings.Load();
         LowSpaceThreshold = settings.LowSpaceThresholdGb?.ToString("0", AppCulture.Current) ?? "";
         BackupRetention = settings.BackupRetention.ToString(AppCulture.Current);
+        WeeklyGoal = settings.WeeklyGoalMinutes.ToString(AppCulture.Current);
         IsLightTheme = settings.IsLightTheme;
         Fields = await Task.Run(() => _fields.GetAllAsync());
         OnPropertyChanged(nameof(LanguageText));
@@ -76,6 +80,10 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
             return;
         }
         settings.IsLightTheme = IsLightTheme;
+        if (int.TryParse(WeeklyGoal.Trim(), out var goal) && goal is >= 0 and <= 100000)
+        {
+            settings.WeeklyGoalMinutes = goal;
+        }
         _settings.Save(settings);
         _theming.Apply(IsLightTheme);
         StatusText = Loc.Get("Ui_Settings_Saved");

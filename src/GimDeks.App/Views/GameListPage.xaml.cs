@@ -47,6 +47,31 @@ public partial class GameListPage : UserControl
         }
     }
 
+    private void GamesGrid_OnKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (DataContext is not GameListViewModel vm)
+        {
+            return;
+        }
+        if (e.Key == System.Windows.Input.Key.Enter && GamesGrid.SelectedItem is GameRow row)
+        {
+            vm.OpenGameCommand.Execute(row);
+            e.Handled = true;
+        }
+        else if (e.Key == System.Windows.Input.Key.Space && GamesGrid.SelectedItem is GameRow selected)
+        {
+            if (GamesGrid.SelectedItems.Contains(selected))
+            {
+                GamesGrid.SelectedItems.Remove(selected);
+            }
+            else
+            {
+                GamesGrid.SelectedItems.Add(selected);
+            }
+            e.Handled = true;
+        }
+    }
+
     private void FavoriteCheckBox_OnChanged(object sender, RoutedEventArgs e)
     {
         if (sender is CheckBox { DataContext: GameRow row } && DataContext is GameListViewModel vm)

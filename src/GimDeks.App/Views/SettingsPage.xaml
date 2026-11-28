@@ -24,6 +24,10 @@
                     <TextBox Text="{Binding BackupRetention, UpdateSourceTrigger=PropertyChanged}"
                              materialDesign:HintAssist.Hint="{DynamicResource Ui_Settings_RetentionHint}"
                              Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="220" HorizontalAlignment="Left" />
+                    <TextBlock Text="{DynamicResource Ui_Settings_WeeklyGoalHint}" Opacity="0.7" TextWrapping="Wrap" Margin="0,12,0,8" />
+                    <TextBox Text="{Binding WeeklyGoal, UpdateSourceTrigger=PropertyChanged}"
+                             materialDesign:HintAssist.Hint="{DynamicResource Ui_Settings_WeeklyGoalHint}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="220" HorizontalAlignment="Left" />
                 </StackPanel>
             </Border>
 

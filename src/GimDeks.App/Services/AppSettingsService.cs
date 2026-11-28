@@ -18,6 +18,7 @@ public sealed class AppSettings
     public double? LowSpaceThresholdGb { get; set; } = 100;
     public int BackupRetention { get; set; } = 20;
     public bool ShowOnboarding { get; set; } = true;
+    public int WeeklyGoalMinutes { get; set; }
 }
 
 /// <summary>
