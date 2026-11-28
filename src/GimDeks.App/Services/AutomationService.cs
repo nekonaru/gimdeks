@@ -6,6 +6,35 @@ namespace GimDeks.App.Services;
 /// <summary>Applies user-defined rules to games. Rules only change local fields.</summary>
 public sealed class AutomationService(IAutomationRuleRepository rules, IGameRepository games)
 {
+    public async Task<IReadOnlyList<string>> PreviewAsync(CancellationToken ct = default)
+    {
+        var active = (await rules.GetAllAsync(ct)).Where(r => r.Aktif).OrderBy(r => r.Urutan).ToList();
+        if (active.Count == 0)
+        {
+            return Array.Empty<string>();
+        }
+        var all = await games.GetAllAsync(ct);
+        var names = new List<string>();
+        foreach (var game in all)
+        {
+            var clone = Clone(game);
+            if (active.Any(rule => Matches(clone, rule) && ApplyAction(clone, rule)))
+            {
+                names.Add(game.Nama);
+            }
+        }
+        return names;
+    }
+
+    private static Game Clone(Game g) => new()
+    {
+        Id = g.Id, Nama = g.Nama, Versi = g.Versi, UkuranGb = g.UkuranGb, Status = g.Status,
+        StorageId = g.StorageId, AsalStorage = g.AsalStorage, Alasan = g.Alasan, Catatan = g.Catatan,
+        Urutan = g.Urutan, DibuatPada = g.DibuatPada, PathExe = g.PathExe, DimainkanPada = g.DimainkanPada,
+        JumlahMain = g.JumlahMain, Favorit = g.Favorit, Rating = g.Rating, Prioritas = g.Prioritas,
+        FolderPath = g.FolderPath, TotalDetik = g.TotalDetik, SelesaiMain = g.SelesaiMain,
+    };
+
     public async Task<int> ApplyAsync(CancellationToken ct = default)
     {
         var active = (await rules.GetAllAsync(ct)).Where(r => r.Aktif).OrderBy(r => r.Urutan).ToList();

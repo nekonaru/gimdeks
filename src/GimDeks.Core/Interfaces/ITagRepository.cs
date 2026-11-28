@@ -11,5 +11,7 @@ public interface ITagRepository
     Task<IReadOnlyDictionary<string, long>> EnsureManyAsync(IEnumerable<string> names, CancellationToken ct = default);
     Task SetTagsForGameAsync(long gameId, IReadOnlyList<long> tagIds, CancellationToken ct = default);
     Task SetTagsForGamesBatchAsync(IReadOnlyList<(long GameId, long TagId)> pairs, CancellationToken ct = default);
+    Task RenameAsync(long id, string nama, CancellationToken ct = default);
+    Task MergeAsync(long sourceId, long targetId, CancellationToken ct = default);
     Task<IReadOnlyList<long>> GetGameIdsWithTagAsync(long tagId, CancellationToken ct = default);
 }

@@ -45,7 +45,9 @@
                         <Button Content="{DynamicResource Ui_Settings_AddField}" Style="{StaticResource MaterialDesignRaisedButton}"
                                 Command="{Binding AddCommand}" Margin="0,0,8,0" />
                         <Button Content="{DynamicResource Ui_Auto_Run}" Style="{StaticResource MaterialDesignOutlinedButton}"
-                                Command="{Binding RunCommand}" />
+                                Command="{Binding RunCommand}" Margin="0,0,8,0" />
+                        <Button Content="{DynamicResource Ui_Auto_Preview}" Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Command="{Binding PreviewCommand}" />
                     </StackPanel>
                 </StackPanel>
             </Border>

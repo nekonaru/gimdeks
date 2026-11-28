@@ -23,6 +23,9 @@ public partial class ActivityViewModel : ObservableObject, IRefreshable
     [ObservableProperty]
     private string _statusText = "";
 
+    [ObservableProperty]
+    private string _actionFilter = "";
+
     public Task RefreshAsync() => LoadAsync();
 
     [RelayCommand]
@@ -30,10 +33,48 @@ public partial class ActivityViewModel : ObservableObject, IRefreshable
     {
         Rows.Clear();
         var entries = await Task.Run(() => _activity.GetRecentAsync(200));
-        foreach (var entry in entries)
+        var filter = ActionFilter.Trim();
+        foreach (var entry in entries.Where(e => filter.Length == 0
+            || e.Aksi.Contains(filter, StringComparison.OrdinalIgnoreCase)
+            || e.Detail.Contains(filter, StringComparison.OrdinalIgnoreCase)))
         {
             Rows.Add(new ActivityRow { Entry = entry });
         }
         StatusText = Services.Loc.Format("Ui_Activity_Count", Rows.Count);
+    }
+
+    partial void OnActionFilterChanged(string value) => _ = LoadAsync();
+
+    [RelayCommand]
+    private void ExportCsv()
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Filter = "CSV (*.csv)|*.csv",
+            FileName = "gimdeks-activity.csv",
+            Title = Services.Loc.Get("Ui_Activity_Export"),
+        };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+        try
+        {
+            using var writer = new System.IO.StreamWriter(dialog.FileName, false, new System.Text.UTF8Encoding(true));
+            writer.WriteLine("Waktu;Aksi;Game;Detail");
+            foreach (var row in Rows)
+            {
+                writer.WriteLine(string.Join(";",
+                    row.Entry.Waktu.Replace(';', ','),
+                    row.Entry.Aksi.Replace(';', ','),
+                    (row.Entry.GameId?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? ""),
+                    row.Entry.Detail.Replace(';', ',')));
+            }
+            StatusText = Services.Loc.Get("Ui_Activity_Exported");
+        }
+        catch (Exception exception)
+        {
+            Services.CrashLog.Write(exception);
+        }
     }
 }

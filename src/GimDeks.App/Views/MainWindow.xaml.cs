@@ -33,6 +33,7 @@ public partial class MainWindow : Window
 
         _viewModel = App.Services.GetRequiredService<MainViewModel>();
         DataContext = _viewModel;
+        ApplyAccessibility(loaded);
         App.Services.GetRequiredService<Services.ThemingService>().Apply(_viewModel.IsLightTheme);
         var target = IsValidPage(loaded.LastPage) ? (AppPage)loaded.LastPage : AppPage.Dashboard;
         _viewModel.NavigateTo(target);
@@ -47,6 +48,21 @@ public partial class MainWindow : Window
         {
             new OnboardingWindow().ShowDialog();
             _viewModel.RefreshTexts();
+        }
+    }
+
+    internal void ApplyAccessibility(AppSettings settings)
+    {
+        if (RootLayout is null)
+        {
+            return;
+        }
+        var scale = Math.Clamp(settings.FontScalePercent, 100, 150) / 100.0;
+        RootLayout.LayoutTransform = new System.Windows.Media.ScaleTransform(scale, scale);
+        if (settings.HighContrast)
+        {
+            Resources["GimDeksMuted"] = System.Windows.Media.Brushes.White;
+            Resources["GimDeksBorder"] = System.Windows.Media.Brushes.LightGray;
         }
     }
 

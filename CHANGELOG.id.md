@@ -4,6 +4,17 @@ Semua perubahan penting proyek ini didokumentasikan di sini. Formatnya berdasark
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mengikuti
 [Semantic Versioning](https://semver.org/).
 
+## v4.2.0
+
+Menuntaskan peta jalan pendalaman dengan kelola tag, kontrol aksesibilitas, dan pratinjau pada alat yang sudah ada.
+
+## Fitur baru
+
+- **Kelola tag.** Ubah nama tag atau gabungkan dengan tag lain dari Pengaturan. Tautan tag pada game tetap tersimpan saat penggabungan.
+- **Pratinjau otomatisasi.** Lihat game mana yang akan diubah oleh sekumpulan aturan sebelum menjalankannya.
+- **Saring dan ekspor aktivitas.** Saring log aktivitas berdasarkan aksi atau detail, lalu ekspor baris yang terlihat ke CSV.
+- **Skala font dan kontras tinggi.** Pengaturan kini mengatur skala UI 100 sampai 150 persen serta mode teks dan garis kontras tinggi.
+
 ## v4.1.0
 
 Perdalam perawatan: abaikan temuan, pertahankan pasangan duplikat, dan simulasikan pemindahan storage sebelum menjalankannya.

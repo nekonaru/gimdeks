@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## v4.2.0
+
+Finish the deepening roadmap with tag management, accessibility controls, and previews for existing tools.
+
+## New features
+
+- **Manage tags.** Rename a tag or merge it into another from Settings. Tag links on games are preserved when merging.
+- **Automation preview.** See which games a rule set would change before running it.
+- **Activity filter and export.** Filter the activity log by action or detail and export the visible rows to CSV.
+- **Font scale and high contrast.** Settings now controls a 100 to 150 percent UI scale and a high contrast text and border mode.
+
 ## v4.1.0
 
 Deepen maintenance: ignore findings, keep duplicate pairs, and simulate storage moves before committing.

@@ -19,6 +19,8 @@ public sealed class AppSettings
     public int BackupRetention { get; set; } = 20;
     public bool ShowOnboarding { get; set; } = true;
     public int WeeklyGoalMinutes { get; set; }
+    public int FontScalePercent { get; set; } = 100;
+    public bool HighContrast { get; set; }
 }
 
 /// <summary>

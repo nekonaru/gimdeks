@@ -79,6 +79,8 @@ GimDeks manages a game collection across multiple drives (external HDDs, laptop 
 | --- | --- |
 | **Dashboard** | One card per storage: game count, GB used, remaining space, progress bar, and a badge when the storage is over its limit. |
 | **Game list** | Sortable, searchable, filterable table (status, storage, size range) with virtualization for thousands of games. |
+| **Tag manager** | Rename or merge tags while keeping the links on games. |
+| **Accessibility controls** | UI font scale from 100 to 150 percent and a high contrast mode. |
 | **Ignore findings** | Hide known health issues and keep duplicate pairs you want to retain. |
 | **Move simulation** | See the target capacity before moving games between storages. |
 | **Undo last import** | Restore the automatic snapshot taken before the most recent import. |

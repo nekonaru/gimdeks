@@ -35,6 +35,11 @@
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Ui_Settings_Appearance}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
                     <CheckBox Content="{DynamicResource Ui_Settings_LightTheme}" IsChecked="{Binding IsLightTheme}" Margin="0,0,0,8" />
+                    <CheckBox Content="{DynamicResource Ui_Settings_HighContrast}" IsChecked="{Binding HighContrast}" Margin="0,0,0,8" />
+                    <TextBlock Text="{DynamicResource Ui_Settings_FontScaleHint}" Opacity="0.7" Margin="0,0,0,6" />
+                    <TextBox Text="{Binding FontScale, UpdateSourceTrigger=PropertyChanged}" Width="120"
+                             materialDesign:HintAssist.Hint="{DynamicResource Ui_Settings_FontScaleHint}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}" HorizontalAlignment="Left" />
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{DynamicResource Ui_Settings_Language}" VerticalAlignment="Center" Margin="0,0,10,0" />
                         <TextBlock Text="{Binding LanguageText}" VerticalAlignment="Center" FontWeight="SemiBold" />
@@ -69,6 +74,28 @@
                         <Button Content="{DynamicResource Ui_Settings_AddField}" Style="{StaticResource MaterialDesignOutlinedButton}"
                                 Command="{Binding AddFieldCommand}" />
                     </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource GimDeksCard}" CornerRadius="12" Padding="18" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Ui_Settings_Tags}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <ItemsControl ItemsSource="{Binding Tags}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" />
+                                    <Button Grid.Column="1" Content="{DynamicResource Ui_Settings_Rename}" Style="{StaticResource MaterialDesignFlatButton}"
+                                            Command="{Binding DataContext.RenameTagCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" Padding="8,2" />
+                                    <Button Grid.Column="2" Content="{DynamicResource Ui_Settings_Merge}" Style="{StaticResource MaterialDesignFlatButton}"
+                                            Command="{Binding DataContext.MergeTagCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" Padding="8,2" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </Border>
 
