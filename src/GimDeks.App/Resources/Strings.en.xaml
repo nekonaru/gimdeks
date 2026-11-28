@@ -601,4 +601,10 @@ Only the game title is sent to the internet. Continue?</sys:String>
   <sys:String x:Key="Ui_Detail_DryRun">Dry run: {0} | args {1} | folder {2}</sys:String>
   <sys:String x:Key="Ui_Detail_DryRunInvalid">INVALID EXECUTABLE</sys:String>
   <sys:String x:Key="Ui_Settings_WeeklyGoalHint">Weekly play goal in minutes. Zero disables it.</sys:String>
+  <sys:String x:Key="Ui_Health_Ignore">Ignore</sys:String>
+  <sys:String x:Key="Ui_Duplicate_Exact">Exact</sys:String>
+  <sys:String x:Key="Ui_Duplicate_Likely">Likely</sys:String>
+  <sys:String x:Key="Ui_Duplicates_Ignore">Keep both</sys:String>
+  <sys:String x:Key="Ui_Storage_MoveSimulate">Move {0} games to {1}. Adding {2} GB, target would hold {3} GB.</sys:String>
+  <sys:String x:Key="Ui_Storage_MoveOverLimit">This would pass the target limit.</sys:String>
 </ResourceDictionary>

@@ -30,12 +30,16 @@ public sealed class DuplicateGroup
 {
     public required string Key { get; init; }
     public required List<DuplicateMember> Members { get; init; }
+    public string Confidence => Members.Select(m => m.Game.Nama).Distinct(StringComparer.OrdinalIgnoreCase).Count() <= 1
+        ? Services.Loc.Get("Ui_Duplicate_Exact")
+        : Services.Loc.Get("Ui_Duplicate_Likely");
 }
 
 public partial class DuplicatesViewModel : ObservableObject, IRefreshable
 {
     private readonly IGameRepository _gameRepository;
     private readonly IStorageRepository _storageRepository;
+    private readonly IMaintenanceRepository _maintenance;
 
     [ObservableProperty]
     private string _summaryText = "";
@@ -43,10 +47,11 @@ public partial class DuplicatesViewModel : ObservableObject, IRefreshable
     [ObservableProperty]
     private string _statusText = "";
 
-    public DuplicatesViewModel(IGameRepository gameRepository, IStorageRepository storageRepository)
+    public DuplicatesViewModel(IGameRepository gameRepository, IStorageRepository storageRepository, IMaintenanceRepository maintenance)
     {
         _gameRepository = gameRepository;
         _storageRepository = storageRepository;
+        _maintenance = maintenance;
         Groups = new ObservableCollection<DuplicateGroup>();
     }
 
@@ -61,6 +66,8 @@ public partial class DuplicatesViewModel : ObservableObject, IRefreshable
             .Where(g => g.Status is GameStatus.BelumDownload or GameStatus.SudahAda)
             .ToList();
         var storageNames = (await _storageRepository.GetAllAsync()).ToDictionary(s => s.Id, s => s.Nama);
+        var exceptions = (await _maintenance.GetDuplicateExceptionsAsync())
+            .Select(p => (p.A, p.B)).ToHashSet();
 
         Groups.Clear();
         var groups = games
@@ -81,6 +88,13 @@ public partial class DuplicatesViewModel : ObservableObject, IRefreshable
                 })
                 .ToList();
 
+            if (members.Count > 1 && members.All(m =>
+                members.All(o => m.Game.Id == o.Game.Id
+                    || exceptions.Contains((Math.Min(m.Game.Id, o.Game.Id), Math.Max(m.Game.Id, o.Game.Id))))))
+            {
+                continue;
+            }
+
             Groups.Add(new DuplicateGroup { Key = group.Key, Members = members });
         }
 
@@ -88,6 +102,24 @@ public partial class DuplicatesViewModel : ObservableObject, IRefreshable
             ? Services.Loc.Get("Ui_NoDuplicatesFound")
             : Services.Loc.Format("Ui_DuplicateGroups", Groups.Count, Groups.Sum(g => g.Members.Count));
         StatusText = "";
+    }
+
+    [RelayCommand]
+    private async Task IgnoreGroupAsync(DuplicateGroup? group)
+    {
+        if (group is null)
+        {
+            return;
+        }
+        var ids = group.Members.Select(m => m.Game.Id).ToList();
+        for (var i = 0; i < ids.Count; i++)
+        {
+            for (var j = i + 1; j < ids.Count; j++)
+            {
+                await _maintenance.AddDuplicateExceptionAsync(ids[i], ids[j]);
+            }
+        }
+        await ReloadAsync();
     }
 
     [RelayCommand]

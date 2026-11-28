@@ -54,6 +54,15 @@ public interface IImportHistoryRepository
     Task<long> AddAsync(string path, string mode, string hasilJson, CancellationToken ct = default);
 }
 
+public interface IMaintenanceRepository
+{
+    Task<IReadOnlyList<string>> GetIgnoresAsync(CancellationToken ct = default);
+    Task AddIgnoreAsync(string key, string alasan, CancellationToken ct = default);
+    Task RemoveIgnoreAsync(string key, CancellationToken ct = default);
+    Task<IReadOnlyList<(long A, long B)>> GetDuplicateExceptionsAsync(CancellationToken ct = default);
+    Task AddDuplicateExceptionAsync(long a, long b, CancellationToken ct = default);
+}
+
 public interface IAutomationRuleRepository
 {
     Task<IReadOnlyList<AutomationRule>> GetAllAsync(CancellationToken ct = default);

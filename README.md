@@ -79,6 +79,8 @@ GimDeks manages a game collection across multiple drives (external HDDs, laptop 
 | --- | --- |
 | **Dashboard** | One card per storage: game count, GB used, remaining space, progress bar, and a badge when the storage is over its limit. |
 | **Game list** | Sortable, searchable, filterable table (status, storage, size range) with virtualization for thousands of games. |
+| **Ignore findings** | Hide known health issues and keep duplicate pairs you want to retain. |
+| **Move simulation** | See the target capacity before moving games between storages. |
 | **Undo last import** | Restore the automatic snapshot taken before the most recent import. |
 | **Export current view** | Export only the rows visible under the active filters. |
 | **Dry run launch** | Inspect executable, arguments and working folder before starting anything. |

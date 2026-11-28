@@ -32,7 +32,11 @@
                             <StackPanel>
                                 <Grid>
                                     <TextBlock Text="{Binding Key}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Confidence}" FontSize="10" Opacity="0.6" Margin="240,0,0,0" VerticalAlignment="Center" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Content="{DynamicResource Ui_Duplicates_Ignore}" Style="{StaticResource MaterialDesignFlatButton}" Padding="8,3"
+                                                Command="{Binding DataContext.IgnoreGroupCommand, ElementName=Root}"
+                                                CommandParameter="{Binding}" Margin="0,0,4,0" />
                                         <Button Content="{DynamicResource Ui_Duplicates_Delete}" Style="{StaticResource MaterialDesignOutlinedButton}"
                                                 Foreground="#FF8A8A" BorderBrush="#FF8A8A" Padding="10,3"
                                                 Command="{Binding DataContext.DeleteDuplicatesCommand, ElementName=Root}"

@@ -219,6 +219,27 @@ public sealed class DatabaseInitializer
         );
         CREATE INDEX ix_mod_game_game ON mod_game(game_id);
         """,
+
+        // 9: ignored health findings, duplicate exceptions and backup notes
+        """
+        CREATE TABLE health_ignore (
+          item_key TEXT PRIMARY KEY,
+          alasan TEXT,
+          dibuat_pada TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+
+        CREATE TABLE duplicate_exception (
+          game_a INTEGER NOT NULL REFERENCES game(id) ON DELETE CASCADE,
+          game_b INTEGER NOT NULL REFERENCES game(id) ON DELETE CASCADE,
+          PRIMARY KEY (game_a, game_b)
+        );
+
+        CREATE TABLE backup_meta (
+          path TEXT PRIMARY KEY,
+          jenis TEXT NOT NULL DEFAULT 'manual',
+          catatan TEXT
+        );
+        """,
     };
 
     private readonly SqliteConnectionFactory _factory;

@@ -456,6 +456,23 @@ public partial class StorageViewModel : ObservableObject, IRefreshable
         }
 
         var ids = SelectedGames.Select(g => g.Game.Id).ToList();
+        var movingGb = SelectedGames.Sum(g => g.Game.UkuranGb);
+        var targetCard = Storages.FirstOrDefault(s => s.Storage.Id == target.Id);
+        var currentGb = targetCard?.TotalGb ?? 0;
+        var limit = target.BatasGb;
+        var wouldExceed = limit.HasValue && currentGb + movingGb > limit.Value;
+        var message = Services.Loc.Format("Ui_Storage_MoveSimulate", ids.Count, target.Nama,
+            movingGb.ToString("N1", Services.AppCulture.Current),
+            (currentGb + movingGb).ToString("N1", Services.AppCulture.Current));
+        if (wouldExceed)
+        {
+            message += " " + Services.Loc.Get("Ui_Storage_MoveOverLimit");
+        }
+        if (!Services.DialogService.Confirm(Services.Loc.Get("Ui_Storage_Title"), message))
+        {
+            return;
+        }
+
         await _gameRepository.MoveToStorageAsync(ids, target.Id);
         StatusText = Services.Loc.Format("Ui_Storage_Moved", ids.Count, target.Nama);
         await ReloadAsync();
