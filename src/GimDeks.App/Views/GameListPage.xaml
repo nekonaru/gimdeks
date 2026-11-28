@@ -127,6 +127,8 @@
                         Command="{Binding ExportSelectedExcelCommand}" IsEnabled="{Binding HasSelection}" Padding="8,3" />
                 <Button Content="{DynamicResource Ui_GameList_ExportSelectedCsv}" Style="{StaticResource MaterialDesignFlatButton}"
                         Command="{Binding ExportSelectedCsvCommand}" IsEnabled="{Binding HasSelection}" Padding="8,3" />
+                <Button Content="{DynamicResource Ui_GameList_ExportView}" Style="{StaticResource MaterialDesignFlatButton}"
+                        Command="{Binding ExportCurrentViewCommand}" Padding="8,3" />
             </StackPanel>
         </StackPanel>
 
@@ -151,6 +153,7 @@
                   AlternatingRowBackground="#121A18"
                   HeadersVisibility="Column"
                   SelectionChanged="DataGrid_OnSelectionChanged"
+                  KeyDown="GamesGrid_OnKeyDown"
                   MouseDoubleClick="DataGrid_OnMouseDoubleClick">
             <DataGrid.ContextMenu>
                 <ContextMenu>

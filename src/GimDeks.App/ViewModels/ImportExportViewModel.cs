@@ -84,6 +84,7 @@ public partial class ImportExportViewModel : ObservableObject
         CreateTemplateCommand.NotifyCanExecuteChanged();
         ExportBundleCommand.NotifyCanExecuteChanged();
         ImportBundleCommand.NotifyCanExecuteChanged();
+        UndoLastImportCommand.NotifyCanExecuteChanged();
         ExportCommand.NotifyCanExecuteChanged();
         ExportCsvCommand.NotifyCanExecuteChanged();
         BackupCommand.NotifyCanExecuteChanged();
@@ -265,6 +266,7 @@ public partial class ImportExportViewModel : ObservableObject
             {
                 result.GamesAdded,
                 result.GamesSkippedAsDuplicate,
+                result.BackupPath,
             }));
             await LoadHistoryAsync();
             StatusText = Services.Loc.Format("Ui_Import_IncrementalDone", result.GamesAdded, result.GamesSkippedAsDuplicate);
@@ -312,6 +314,7 @@ public partial class ImportExportViewModel : ObservableObject
                 result.GamesAdded,
                 result.GamesSkippedAsDuplicate,
                 AllMatch = result.Ringkasan?.AllMatch ?? true,
+                result.BackupPath,
             }));
             await LoadHistoryAsync();
             var skippedText = result.GamesSkippedAsDuplicate > 0 ? Services.Loc.Format("Ui_Import_SkippedDup", result.GamesSkippedAsDuplicate) : "";
@@ -323,6 +326,59 @@ public partial class ImportExportViewModel : ObservableObject
         {
             StatusText = Services.Loc.Format("Ui_Import_ImportFailed", exception.Message);
             DialogService.Error(Services.Loc.Get("Ui_Dialog_ImportFailed"), exception.Message);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task UndoLastImportAsync()
+    {
+        var entries = await _history.GetAllAsync();
+        var last = entries.FirstOrDefault();
+        if (last is null)
+        {
+            StatusText = Services.Loc.Get("Ui_Import_NoHistory");
+            return;
+        }
+
+        string? backupPath = null;
+        try
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(last.HasilJson);
+            if (document.RootElement.TryGetProperty("BackupPath", out var node))
+            {
+                backupPath = node.GetString();
+            }
+        }
+        catch { /* older entries may not have a backup path */ }
+
+        if (backupPath is null || !File.Exists(backupPath))
+        {
+            StatusText = Services.Loc.Get("Ui_Import_UndoNoBackup");
+            return;
+        }
+
+        if (!DialogService.Confirm(Services.Loc.Get("Ui_Import_UndoTitle"), Services.Loc.Format("Ui_Import_UndoConfirm", last.Waktu)))
+        {
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var path = backupPath;
+            await Task.Run(() => _backup.RestoreAsync(path));
+            StatusText = Services.Loc.Get("Ui_Import_UndoDone");
+            await _history.AddAsync(last.Path, "Undo", "{\"RestoredFrom\":\"" + backupPath.Replace("\\", "\\\\") + "\"}");
+            await LoadHistoryAsync();
+            DataChanged?.Invoke();
+        }
+        catch (Exception exception)
+        {
+            StatusText = Services.Loc.Format("Ui_Import_UndoFailed", exception.Message);
         }
         finally
         {
@@ -461,6 +517,7 @@ public partial class ImportExportViewModel : ObservableObject
             {
                 result.Added,
                 result.Skipped,
+                result.BackupPath,
             }));
             await LoadHistoryAsync();
             StatusText = Services.Loc.Format("Ui_Import_CsvDone", result.Added, result.Skipped);

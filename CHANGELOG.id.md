@@ -4,6 +4,20 @@ Semua perubahan penting proyek ini didokumentasikan di sini. Formatnya berdasark
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mengikuti
 [Semantic Versioning](https://semver.org/).
 
+## v4.0.0
+
+Pendalaman fitur yang sudah ada. Tidak ada modul baru, hanya import lebih aman, daftar game lebih fleksibel, dan peluncuran lebih bisa diprediksi.
+
+## Peningkatan
+
+- **Batalkan import terakhir.** Setiap import mencatat backup yang dibuatnya. Halaman Import / Export bisa memulihkan snapshot itu dengan konfirmasi.
+- **Ekspor tampilan saat ini.** Daftar game bisa mengekspor tepat baris yang terlihat pada filter dan sortir aktif.
+- **Preset tampilan lengkap.** Filter tersimpan kini menyimpan sortir, mode grid, kueri catatan, dan flag regex.
+- **Keyboard di grid.** Enter membuka detail dan Space mengubah pilihan pada baris aktif.
+- **Uji kering.** Profil peluncuran memiliki tombol Uji yang menampilkan executable, argumen, dan folder kerja tanpa menjalankan proses.
+- **Target mingguan.** Pengaturan menerima target waktu main mingguan dalam menit.
+- **Detail riwayat import.** Entri import, CSV, dan inkremental menyimpan path backup dan ringkasan hasil.
+
 ## v3.3.0
 
 Otomatisasi, add-on lokal, dan penyempurnaan navigasi serta pencarian terakhir.

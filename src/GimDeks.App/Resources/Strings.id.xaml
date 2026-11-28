@@ -589,4 +589,16 @@ Data yang dikirim ke internet hanya judul game. Lanjutkan?</sys:String>
   <sys:String x:Key="Ui_Detail_ModPath">Path mod lokal</sys:String>
   <sys:String x:Key="Ui_Detail_AddMod">Tambah mod</sys:String>
   <sys:String x:Key="Ui_Dashboard_Chart">Kapasitas per storage</sys:String>
+  <sys:String x:Key="Ui_Import_Undo">Batalkan import terakhir</sys:String>
+  <sys:String x:Key="Ui_Import_NoHistory">Belum ada riwayat import.</sys:String>
+  <sys:String x:Key="Ui_Import_UndoNoBackup">Backup untuk import ini sudah tidak tersedia.</sys:String>
+  <sys:String x:Key="Ui_Import_UndoTitle">Batalkan import</sys:String>
+  <sys:String x:Key="Ui_Import_UndoConfirm">Pulihkan database ke kondisi sebelum import {0}?</sys:String>
+  <sys:String x:Key="Ui_Import_UndoDone">Import dibatalkan. Data dipulihkan.</sys:String>
+  <sys:String x:Key="Ui_Import_UndoFailed">Pembatalan gagal: {0}</sys:String>
+  <sys:String x:Key="Ui_GameList_ExportView">Ekspor tampilan saat ini</sys:String>
+  <sys:String x:Key="Ui_Detail_Test">Uji</sys:String>
+  <sys:String x:Key="Ui_Detail_DryRun">Uji kering: {0} | argumen {1} | folder {2}</sys:String>
+  <sys:String x:Key="Ui_Detail_DryRunInvalid">EXECUTABLE TIDAK VALID</sys:String>
+  <sys:String x:Key="Ui_Settings_WeeklyGoalHint">Target main mingguan dalam menit. Nol menonaktifkan.</sys:String>
 </ResourceDictionary>

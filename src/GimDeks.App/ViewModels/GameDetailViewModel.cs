@@ -235,6 +235,20 @@ public partial class GameDetailViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void DryRun(LaunchProfileRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+        var exe = row.Profile.PathExe;
+        var valid = Services.GameLauncherService.IsValidExecutable(exe);
+        var working = System.IO.Path.GetDirectoryName(exe) ?? "";
+        StatusText = Services.Loc.Format("Ui_Detail_DryRun", row.Profile.Nama,
+            (valid ? "" : Services.Loc.Get("Ui_Detail_DryRunInvalid")) + " " + (row.Profile.Argumen ?? "-") + " | " + working);
+    }
+
+    [RelayCommand]
     private async Task AddProfileAsync()
     {
         var dialog = new Microsoft.Win32.OpenFileDialog

@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## v4.0.0
+
+Deepen the features that already exist. No new modules, just safer import, a more flexible game list, and more predictable launching.
+
+## Improvements
+
+- **Undo last import.** Every import records the backup it created. The Import / Export page can restore that snapshot with a confirmation.
+- **Export current view.** The game list can export exactly the rows visible under the active filters and sort order.
+- **Complete view presets.** Saved filters now also store sort order, grid mode, note query, and regex flag.
+- **Keyboard in the grid.** Enter opens detail and Space toggles selection on the selected row.
+- **Dry run.** Launch profiles in the detail window have a Test button that shows the executable, arguments, and working folder without starting a process.
+- **Weekly goal.** Settings accepts a weekly play goal in minutes.
+- **Import history detail.** Import, CSV, and incremental entries store their backup path and result summary.
+
 ## v3.3.0
 
 Automation, local add-ons, and the last navigation and search refinements.

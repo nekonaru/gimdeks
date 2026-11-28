@@ -661,6 +661,8 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
             MaxSize,
             NoteQuery = _noteQuery,
             RegexSearch = _regexSearch,
+            Sort = SelectedSort.Value,
+            Grid = IsGridView,
         });
         await _presets.SaveAsync(name.Trim(), json);
         await LoadPresetsAsync();
@@ -690,6 +692,14 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
                 SelectedStatus = StatusOptions.FirstOrDefault(o => o.Value == root.GetProperty("SelectedStatus").GetString()) ?? FilterOption.All;
                 SelectedTag = TagOptions.FirstOrDefault(o => o.Value == root.GetProperty("SelectedTag").GetString()) ?? FilterOption.All;
                 SelectedSelesai = SelesaiOptions.FirstOrDefault(o => o.Value == root.GetProperty("SelectedSelesai").GetString()) ?? FilterOption.All;
+                if (root.TryGetProperty("Sort", out var sortNode))
+                {
+                    SelectedSort = SortOptions.FirstOrDefault(o => o.Value == sortNode.GetString()) ?? SortOptions[0];
+                }
+                if (root.TryGetProperty("Grid", out var gridNode))
+                {
+                    IsGridView = gridNode.GetBoolean();
+                }
             }
             finally
             {
@@ -771,6 +781,34 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
             var count = games.Count;
             await Task.Run(() => new ExcelExporter().Export(dialog.FileName, storages.ToList(), games));
             StatusText = Services.Loc.Format("Ui_GameList_Exported", count);
+        }
+        catch (Exception exception)
+        {
+            Services.CrashLog.Write(exception);
+            StatusText = Services.Loc.Format("Ui_GameList_ExportFailed", exception.Message);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExportCurrentViewAsync()
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Filter = "CSV (*.csv)|*.csv",
+            FileName = "gimdeks-view.csv",
+            Title = Services.Loc.Get("Ui_GameList_ExportView"),
+        };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        try
+        {
+            var games = Rows.Select(r => r.Game).ToList();
+            var exporter = App.Services.GetRequiredService<CsvExporter>();
+            await exporter.ExportSelectedAsync(dialog.FileName, games);
+            StatusText = Services.Loc.Format("Ui_GameList_Exported", games.Count);
         }
         catch (Exception exception)
         {
