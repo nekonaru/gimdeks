@@ -52,6 +52,7 @@ public partial class StorageViewModel : ObservableObject, IRefreshable
     private readonly IHistoryRepository _historyRepository;
     private readonly IDriveLinkRepository _driveLinks;
     private readonly DriveService _driveService;
+    private readonly ICapacitySnapshotRepository _snapshots;
 
     [ObservableProperty]
     private StorageListItem? _selectedItem;
@@ -78,6 +79,12 @@ public partial class StorageViewModel : ObservableObject, IRefreshable
     private string _editGrup = "";
 
     [ObservableProperty]
+    private string _editFolderPath = "";
+
+    [ObservableProperty]
+    private string _trendText = "";
+
+    [ObservableProperty]
     private string _statusText = "";
 
     [ObservableProperty]
@@ -88,13 +95,15 @@ public partial class StorageViewModel : ObservableObject, IRefreshable
         IGameRepository gameRepository,
         IHistoryRepository historyRepository,
         IDriveLinkRepository driveLinks,
-        DriveService driveService)
+        DriveService driveService,
+        ICapacitySnapshotRepository snapshots)
     {
         _storageRepository = storageRepository;
         _gameRepository = gameRepository;
         _historyRepository = historyRepository;
         _driveLinks = driveLinks;
         _driveService = driveService;
+        _snapshots = snapshots;
         Storages = new ObservableCollection<StorageListItem>();
         Games = new ObservableCollection<GameRow>();
         SelectedGames = new ObservableCollection<GameRow>();
@@ -141,6 +150,7 @@ public partial class StorageViewModel : ObservableObject, IRefreshable
 
         EditNama = value.Storage.Nama;
         EditGrup = value.Storage.Grup ?? "";
+        EditFolderPath = value.Storage.FolderPath ?? "";
         EditTipe = TipeOptions.FirstOrDefault(o => o.Type == value.Storage.Tipe) ?? TipeOptions[0];
         EditKapasitas = value.Storage.KapasitasGb?.ToString("0.#", GimDeks.App.Services.AppCulture.Current) ?? "";
         EditBatas = value.Storage.BatasGb?.ToString("0.#", GimDeks.App.Services.AppCulture.Current) ?? "";
@@ -214,6 +224,17 @@ public partial class StorageViewModel : ObservableObject, IRefreshable
             }
             SelectedDriveLetter = links.TryGetValue(storageId, out var letter) ? letter : "";
             UpdateDriveStatus(letter: SelectedDriveLetter);
+            var snapshots = (await Task.Run(() => _snapshots.GetAllAsync()))
+                .Where(s => s.StorageId == storageId)
+                .OrderByDescending(s => s.Tanggal)
+                .ToList();
+            if (token != _selectionToken)
+            {
+                return;
+            }
+            TrendText = snapshots.Count >= 2
+                ? Services.Loc.Format("Ui_Storage_Trend", snapshots[1].TotalGb.ToString("N1", Services.AppCulture.Current), snapshots[0].TotalGb.ToString("N1", Services.AppCulture.Current))
+                : Services.Loc.Get("Ui_Storage_TrendNone");
         }
         finally
         {
@@ -329,18 +350,23 @@ public partial class StorageViewModel : ObservableObject, IRefreshable
     [RelayCommand]
     private void OpenStorageFolder()
     {
-        var letter = SelectedDriveLetter;
-        if (string.IsNullOrWhiteSpace(letter))
+        var path = SelectedItem?.Storage.FolderPath;
+        if (string.IsNullOrWhiteSpace(path) || !System.IO.Directory.Exists(path))
         {
-            StatusText = Services.Loc.Get("Ui_Storage_NotConnected");
-            return;
+            var letter = SelectedDriveLetter;
+            if (string.IsNullOrWhiteSpace(letter))
+            {
+                StatusText = Services.Loc.Get("Ui_Storage_NotConnected");
+                return;
+            }
+            path = letter + @":\";
         }
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
             {
                 FileName = "explorer.exe",
-                Arguments = letter + @":\",
+                Arguments = "\"" + path + "\"",
                 UseShellExecute = false,
             });
         }
@@ -348,6 +374,44 @@ public partial class StorageViewModel : ObservableObject, IRefreshable
         {
             Services.CrashLog.Write(exception);
         }
+    }
+
+    [RelayCommand]
+    private async Task MoveStorageUpAsync()
+    {
+        await MoveStorageAsync(-1);
+    }
+
+    [RelayCommand]
+    private async Task MoveStorageDownAsync()
+    {
+        await MoveStorageAsync(1);
+    }
+
+    private async Task MoveStorageAsync(int delta)
+    {
+        if (SelectedItem is null)
+        {
+            return;
+        }
+        var index = Storages.IndexOf(SelectedItem);
+        var targetIndex = index + delta;
+        if (index < 0 || targetIndex < 0 || targetIndex >= Storages.Count)
+        {
+            return;
+        }
+        var current = Storages[index].Storage;
+        var neighbor = Storages[targetIndex].Storage;
+        (current.Urutan, neighbor.Urutan) = (neighbor.Urutan, current.Urutan);
+        if (current.Urutan == neighbor.Urutan)
+        {
+            current.Urutan = index;
+            neighbor.Urutan = targetIndex;
+        }
+        await _storageRepository.UpdateAsync(current);
+        await _storageRepository.UpdateAsync(neighbor);
+        SetPendingStorage(current.Id);
+        await ReloadAsync();
     }
 
     [RelayCommand]
@@ -409,6 +473,7 @@ public partial class StorageViewModel : ObservableObject, IRefreshable
         updated.KapasitasGb = kapasitas.Value;
         updated.BatasGb = batas.Value;
         updated.Grup = string.IsNullOrWhiteSpace(EditGrup) ? null : EditGrup.Trim();
+        updated.FolderPath = string.IsNullOrWhiteSpace(EditFolderPath) ? null : EditFolderPath.Trim();
         await _storageRepository.UpdateAsync(updated);
         StatusText = Services.Loc.Format("Ui_Storage_Saved", nama);
         await ReloadAsync();

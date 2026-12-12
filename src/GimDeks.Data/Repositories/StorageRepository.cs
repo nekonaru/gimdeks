@@ -13,7 +13,7 @@ public sealed class StorageRepository : IStorageRepository
     public async Task<IReadOnlyList<Storage>> GetAllAsync(CancellationToken ct = default)
     {
         const string sql = """
-            SELECT id, nama, tipe, kapasitas_gb, batas_gb, urutan, grup
+            SELECT id, nama, tipe, kapasitas_gb, batas_gb, urutan, grup, folder_path
             FROM storage
             ORDER BY urutan, nama;
             """;
@@ -24,7 +24,7 @@ public sealed class StorageRepository : IStorageRepository
 
     public async Task<Storage?> GetByIdAsync(long id, CancellationToken ct = default)
     {
-        const string sql = "SELECT id, nama, tipe, kapasitas_gb, batas_gb, urutan, grup FROM storage WHERE id = @Id;";
+        const string sql = "SELECT id, nama, tipe, kapasitas_gb, batas_gb, urutan, grup, folder_path FROM storage WHERE id = @Id;";
         using var connection = _factory.CreateConnection();
         var row = await connection.QuerySingleOrDefaultAsync(new CommandDefinition(sql, new { Id = id }, cancellationToken: ct));
         return row is null ? null : Map(row);
@@ -33,8 +33,8 @@ public sealed class StorageRepository : IStorageRepository
     public async Task<long> AddAsync(Storage storage, CancellationToken ct = default)
     {
         const string sql = """
-            INSERT INTO storage (nama, tipe, kapasitas_gb, batas_gb, urutan, grup)
-            VALUES (@Nama, @Tipe, @KapasitasGb, @BatasGb, @Urutan, @Grup);
+            INSERT INTO storage (nama, tipe, kapasitas_gb, batas_gb, urutan, grup, folder_path)
+            VALUES (@Nama, @Tipe, @KapasitasGb, @BatasGb, @Urutan, @Grup, @FolderPath);
             SELECT last_insert_rowid();
             """;
         using var connection = _factory.CreateConnection();
@@ -46,6 +46,7 @@ public sealed class StorageRepository : IStorageRepository
             BatasGb = storage.BatasGb,
             Urutan = storage.Urutan,
             Grup = storage.Grup,
+            FolderPath = storage.FolderPath,
         }, cancellationToken: ct));
     }
 
@@ -53,7 +54,7 @@ public sealed class StorageRepository : IStorageRepository
     {
         const string sql = """
             UPDATE storage
-            SET nama = @Nama, tipe = @Tipe, kapasitas_gb = @KapasitasGb, batas_gb = @BatasGb, urutan = @Urutan, grup = @Grup
+            SET nama = @Nama, tipe = @Tipe, kapasitas_gb = @KapasitasGb, batas_gb = @BatasGb, urutan = @Urutan, grup = @Grup, folder_path = @FolderPath
             WHERE id = @Id;
             """;
         using var connection = _factory.CreateConnection();
@@ -65,6 +66,7 @@ public sealed class StorageRepository : IStorageRepository
             BatasGb = storage.BatasGb,
             Urutan = storage.Urutan,
             Grup = storage.Grup,
+            FolderPath = storage.FolderPath,
             Id = storage.Id,
         }, cancellationToken: ct));
     }
@@ -96,5 +98,6 @@ public sealed class StorageRepository : IStorageRepository
         BatasGb = row.batas_gb is null ? null : Convert.ToDouble(row.batas_gb, System.Globalization.CultureInfo.InvariantCulture),
         Urutan = (int)row.urutan,
         Grup = row.grup is null ? null : (string)row.grup,
+        FolderPath = row.folder_path is null ? null : (string)row.folder_path,
     };
 }

@@ -24,7 +24,7 @@ public sealed class ExtendedDataTests : IDisposable
 
         using var connection = factory.CreateConnection();
         var version = connection.ExecuteScalar<long>("PRAGMA user_version;");
-        Assert.Equal(9, version);
+        Assert.Equal(10, version);
 
         var tables = connection.Query<string>(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('sesi_main','catatan_game','gambar_game','preset_filter','histori_import','snapshot_kapasitas');").ToList();
@@ -42,6 +42,10 @@ public sealed class ExtendedDataTests : IDisposable
         var v9Tables = connection.Query<string>(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('health_ignore','duplicate_exception','backup_meta');").ToList();
         Assert.Equal(3, v9Tables.Count);
+        var storageCols = connection.Query<string>("SELECT name FROM pragma_table_info('storage');").ToList();
+        Assert.Contains("folder_path", storageCols);
+        var tagCols = connection.Query<string>("SELECT name FROM pragma_table_info('tag');").ToList();
+        Assert.Contains("color", tagCols);
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
     }
 

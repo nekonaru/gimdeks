@@ -72,6 +72,47 @@ public partial class GameListPage : UserControl
         }
     }
 
+    private void SizeTextBox_OnLostFocus(object sender, RoutedEventArgs e)
+    {
+        if (sender is TextBox box && box.DataContext is GameRow row && DataContext is GameListViewModel vm)
+        {
+            var value = GimDeks.Core.Rules.NumberParser.ParseGb(box.Text);
+            if (value is { } size && size >= 0)
+            {
+                _ = vm.SaveInlineSizeAsync(row, size);
+            }
+            else
+            {
+                box.Text = row.Game.UkuranGb.ToString("N1", Services.AppCulture.Current);
+            }
+        }
+    }
+
+    private void RatingCombo_OnChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox combo && combo.DataContext is GameRow row
+            && DataContext is GameListViewModel vm && combo.SelectedItem is int rating)
+        {
+            _ = vm.SaveInlineRatingAsync(row, rating);
+        }
+    }
+
+    private void PriorityTextBox_OnLostFocus(object sender, RoutedEventArgs e)
+    {
+        if (sender is not TextBox box || box.DataContext is not GameRow row || DataContext is not GameListViewModel vm)
+        {
+            return;
+        }
+        if (int.TryParse(box.Text, out var priority) && priority >= 0)
+        {
+            _ = vm.SaveInlinePriorityAsync(row, priority);
+        }
+        else
+        {
+            box.Text = row.Game.Prioritas.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
     private void FavoriteCheckBox_OnChanged(object sender, RoutedEventArgs e)
     {
         if (sender is CheckBox { DataContext: GameRow row } && DataContext is GameListViewModel vm)
@@ -117,7 +158,10 @@ public partial class GameListPage : UserControl
         Dispatcher.Invoke(() =>
         {
             SearchBox.Focus();
-            SearchBox.SelectAll();
+            if (SearchBox.Template.FindName("PART_EditableTextBox", SearchBox) is TextBox editable)
+            {
+                editable.SelectAll();
+            }
         });
     }
 

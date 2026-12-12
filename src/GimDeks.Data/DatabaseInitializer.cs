@@ -240,6 +240,12 @@ public sealed class DatabaseInitializer
           catatan TEXT
         );
         """,
+
+        // 10: storage folder and tag color
+        """
+        ALTER TABLE storage ADD COLUMN folder_path TEXT;
+        ALTER TABLE tag ADD COLUMN color TEXT;
+        """,
     };
 
     private readonly SqliteConnectionFactory _factory;

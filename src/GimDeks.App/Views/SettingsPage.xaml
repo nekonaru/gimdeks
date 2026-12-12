@@ -28,6 +28,10 @@
                     <TextBox Text="{Binding WeeklyGoal, UpdateSourceTrigger=PropertyChanged}"
                              materialDesign:HintAssist.Hint="{DynamicResource Ui_Settings_WeeklyGoalHint}"
                              Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="220" HorizontalAlignment="Left" />
+                    <TextBlock Text="{DynamicResource Ui_Settings_ReminderHint}" Opacity="0.7" TextWrapping="Wrap" Margin="0,12,0,8" />
+                    <TextBox Text="{Binding SessionReminder, UpdateSourceTrigger=PropertyChanged}"
+                             materialDesign:HintAssist.Hint="{DynamicResource Ui_Settings_ReminderHint}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}" Width="220" HorizontalAlignment="Left" />
                 </StackPanel>
             </Border>
 
@@ -35,6 +39,8 @@
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Ui_Settings_Appearance}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
                     <CheckBox Content="{DynamicResource Ui_Settings_LightTheme}" IsChecked="{Binding IsLightTheme}" Margin="0,0,0,8" />
+                    <CheckBox Content="{DynamicResource Ui_Settings_ShowJourney}" IsChecked="{Binding ShowJourneyCard}" Margin="0,0,0,6" />
+                    <CheckBox Content="{DynamicResource Ui_Settings_ShowChart}" IsChecked="{Binding ShowChartCard}" Margin="0,0,0,8" />
                     <CheckBox Content="{DynamicResource Ui_Settings_HighContrast}" IsChecked="{Binding HighContrast}" Margin="0,0,0,8" />
                     <TextBlock Text="{DynamicResource Ui_Settings_FontScaleHint}" Opacity="0.7" Margin="0,0,0,6" />
                     <TextBox Text="{Binding FontScale, UpdateSourceTrigger=PropertyChanged}" Width="120"
@@ -84,12 +90,14 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Grid Margin="0,0,0,6">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="110" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <TextBox Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" />
-                                    <Button Grid.Column="1" Content="{DynamicResource Ui_Settings_Rename}" Style="{StaticResource MaterialDesignFlatButton}"
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding DataContext.ColorChoices, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              SelectedItem="{Binding Color}" SelectionChanged="TagColor_OnChanged" Margin="0,0,8,0" />
+                                    <Button Grid.Column="2" Content="{DynamicResource Ui_Settings_Rename}" Style="{StaticResource MaterialDesignFlatButton}"
                                             Command="{Binding DataContext.RenameTagCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding}" Padding="8,2" />
-                                    <Button Grid.Column="2" Content="{DynamicResource Ui_Settings_Merge}" Style="{StaticResource MaterialDesignFlatButton}"
+                                    <Button Grid.Column="3" Content="{DynamicResource Ui_Settings_Merge}" Style="{StaticResource MaterialDesignFlatButton}"
                                             Command="{Binding DataContext.MergeTagCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding}" Padding="8,2" />
                                 </Grid>

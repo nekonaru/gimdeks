@@ -25,9 +25,10 @@
                     <ColumnDefinition Width="90" />
                     <ColumnDefinition Width="36" />
                 </Grid.ColumnDefinitions>
-                <TextBox Grid.Column="0" x:Name="SearchBox" materialDesign:HintAssist.Hint="{DynamicResource Ui_GameList_SearchHint}"
-                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         Margin="0,0,8,0"
+                <ComboBox Grid.Column="0" x:Name="SearchBox" materialDesign:HintAssist.Hint="{DynamicResource Ui_GameList_SearchHint}"
+                         Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                         Margin="0,0,8,0" IsEditable="True"
+                         ItemsSource="{Binding SearchHistory}"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
                 <ComboBox Grid.Column="1" materialDesign:HintAssist.Hint="{DynamicResource Ui_Filter_Status}"
                           Style="{StaticResource MaterialDesignOutlinedComboBox}"
@@ -77,6 +78,12 @@
                           ItemsSource="{Binding SortOptions}"
                           SelectedItem="{Binding SelectedSort}"
                           DisplayMemberPath="Label" Width="150" Margin="0,0,8,0" />
+                <ComboBox Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          materialDesign:HintAssist.Hint="{DynamicResource Ui_Sort_ThenBy}"
+                          ItemsSource="{Binding SortOptions2}"
+                          SelectedItem="{Binding SelectedSort2}"
+                          DisplayMemberPath="Label" Width="150" Margin="0,0,8,0" />
+                <CheckBox Content="{DynamicResource Ui_Sort_PinFavorites}" IsChecked="{Binding PinFavorites}" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <Button Content="{DynamicResource Ui_Button_AdvancedSearch}" Style="{StaticResource MaterialDesignOutlinedButton}"
                         Command="{Binding OpenAdvancedSearchCommand}" Margin="0,0,8,0" />
                 <ComboBox Style="{StaticResource MaterialDesignOutlinedComboBox}"
@@ -105,6 +112,11 @@
                 <Button Content="{DynamicResource Ui_Button_Launch}" Style="{StaticResource MaterialDesignRaisedButton}"
                         Command="{Binding LaunchGameCommand}" Margin="0,0,8,0"
                         ToolTip="{DynamicResource Ui_Button_LaunchTooltip}" />
+                <Button Content="{DynamicResource Ui_Button_Queue}" Style="{StaticResource MaterialDesignOutlinedButton}"
+                        Command="{Binding QueueSelectedCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource Ui_Button_RunQueue}" Style="{StaticResource MaterialDesignOutlinedButton}"
+                        Command="{Binding RunQueueCommand}" Margin="0,0,8,0" />
+                <TextBlock Text="{Binding QueueText}" VerticalAlignment="Center" Opacity="0.7" Margin="0,0,8,0" />
                 <Button Content="{DynamicResource Ui_Button_MoveTo}" Style="{StaticResource MaterialDesignOutlinedButton}"
                         Command="{Binding MoveToStorageCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0" />
                 <Button Content="{DynamicResource Ui_Button_ChangeStatus}" Style="{StaticResource MaterialDesignOutlinedButton}"
@@ -196,7 +208,26 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="{DynamicResource Ui_Col_Rating}" Binding="{Binding RatingText}" Width="70" />
+                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Rating}" Width="120">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding RatingText}" VerticalAlignment="Center" Width="55" />
+                                <ComboBox ItemsSource="{Binding DataContext.RatingChoices, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          SelectedItem="{Binding Game.Rating}" SelectionChanged="RatingCombo_OnChanged"
+                                          Width="52" Padding="2" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Priority}" Width="80">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Game.Prioritas}" LostFocus="PriorityTextBox_OnLostFocus"
+                                     BorderThickness="0" Background="Transparent" Padding="4,2" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTextColumn Header="{DynamicResource Ui_Col_Time}" Binding="{Binding TimeText}" Width="80" />
                 <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Cover}" Width="80">
                     <DataGridTemplateColumn.CellTemplate>
@@ -208,7 +239,14 @@
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Header="{DynamicResource Ui_Col_Name}" Binding="{Binding Game.Nama}" Width="*" />
                 <DataGridTextColumn Header="{DynamicResource Ui_Col_Version}" Binding="{Binding Game.Versi}" Width="100" />
-                <DataGridTextColumn Header="{DynamicResource Ui_Col_Size}" Binding="{Binding Game.UkuranGb, StringFormat=N1}" Width="110" />
+                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Size}" Width="110">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Game.UkuranGb, StringFormat=N1}" LostFocus="SizeTextBox_OnLostFocus"
+                                     BorderThickness="0" Background="Transparent" Padding="4,2" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTextColumn Header="{DynamicResource Ui_Col_Status}" Binding="{Binding StatusText}" Width="135" />
                 <DataGridTextColumn Header="{DynamicResource Ui_Col_Played}" Binding="{Binding PlayText}" Width="110" />
                 <DataGridTextColumn Header="{DynamicResource Ui_Col_Storage}" Binding="{Binding StorageName}" Width="160" />

@@ -96,6 +96,9 @@ public partial class GameDetailViewModel : ObservableObject
     [ObservableProperty]
     private bool _isBusy;
 
+    [ObservableProperty]
+    private string _sessionStatsText = "";
+
     public string HeaderText => Services.Loc.Format("Ui_Detail_Header", Game.Nama);
 
     public async Task LoadAsync()
@@ -114,6 +117,7 @@ public partial class GameDetailViewModel : ObservableObject
             {
                 Sessions.Add(new SessionView { Session = session });
             }
+            SessionStatsText = BuildSessionStats(Sessions.Select(s => s.Session).ToList());
 
             Images.Clear();
             var gallery = Services.CoverFileService.GalleryDirectory(Game.Id);
@@ -149,6 +153,29 @@ public partial class GameDetailViewModel : ObservableObject
         {
             IsBusy = false;
         }
+    }
+
+    private static string FormatMinutes(int seconds)
+    {
+        var minutes = seconds / 60;
+        return minutes >= 60 ? $"{minutes / 60}h {minutes % 60}m" : $"{minutes}m";
+    }
+
+    private string BuildSessionStats(IReadOnlyList<PlaySession> sessions)
+    {
+        if (sessions.Count == 0)
+        {
+            return Services.Loc.Get("Ui_Detail_NoSessions");
+        }
+        var average = sessions.Average(s => s.DurasiDetik);
+        var longest = sessions.Max(s => s.DurasiDetik);
+        var weekAgo = DateTime.UtcNow.AddDays(-7);
+        var thisWeek = sessions
+            .Where(s => DateTime.TryParse(s.Mulai, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.AssumeUniversal, out var start) && start.ToUniversalTime() >= weekAgo)
+            .Sum(s => s.DurasiDetik);
+        return Services.Loc.Format("Ui_Detail_SessionStats",
+            sessions.Count, FormatMinutes((int)Math.Round(average)), FormatMinutes(longest), FormatMinutes(thisWeek));
     }
 
     [RelayCommand]

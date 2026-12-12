@@ -11,6 +11,7 @@ public sealed class TagManagerRow
 {
     public required GimDeks.Core.Models.Tag Tag { get; init; }
     public string EditName { get; set; } = "";
+    public string Color { get; set; } = "";
 }
 
 public partial class SettingsViewModel : ObservableObject, IRefreshable
@@ -38,6 +39,15 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
 
     [ObservableProperty]
     private string _weeklyGoal = "";
+
+    [ObservableProperty]
+    private string _sessionReminder = "";
+
+    [ObservableProperty]
+    private bool _showJourneyCard = true;
+
+    [ObservableProperty]
+    private bool _showChartCard = true;
 
     [ObservableProperty]
     private string _fontScale = "100";
@@ -71,6 +81,9 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
         BackupRetention = settings.BackupRetention.ToString(AppCulture.Current);
         WeeklyGoal = settings.WeeklyGoalMinutes.ToString(AppCulture.Current);
         FontScale = settings.FontScalePercent.ToString(AppCulture.Current);
+        SessionReminder = settings.SessionReminderMinutes.ToString(AppCulture.Current);
+        ShowJourneyCard = settings.ShowJourneyCard;
+        ShowChartCard = settings.ShowChartCard;
         HighContrast = settings.HighContrast;
         IsLightTheme = settings.IsLightTheme;
         Fields = await Task.Run(() => _fields.GetAllAsync());
@@ -78,7 +91,7 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
         var allTags = await Task.Run(() => _tags.GetAllAsync());
         foreach (var tag in allTags)
         {
-            Tags.Add(new TagManagerRow { Tag = tag, EditName = tag.Nama });
+            Tags.Add(new TagManagerRow { Tag = tag, EditName = tag.Nama, Color = tag.Color ?? "" });
         }
         OnPropertyChanged(nameof(LanguageText));
     }
@@ -109,6 +122,12 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
             settings.FontScalePercent = scale;
         }
         settings.HighContrast = HighContrast;
+        settings.ShowJourneyCard = ShowJourneyCard;
+        settings.ShowChartCard = ShowChartCard;
+        if (int.TryParse(SessionReminder.Trim(), out var reminder) && reminder is >= 0 and <= 10000)
+        {
+            settings.SessionReminderMinutes = reminder;
+        }
         if (int.TryParse(WeeklyGoal.Trim(), out var goal) && goal is >= 0 and <= 100000)
         {
             settings.WeeklyGoalMinutes = goal;
@@ -128,6 +147,14 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
         }
         await _tags.RenameAsync(row.Tag.Id, row.EditName);
         await RefreshAsync();
+    }
+
+    public IReadOnlyList<string> ColorChoices { get; } = new[] { "", "#2EE6C5", "#FFB020", "#FF6B6B", "#6BB8FF", "#B48CFF", "#7BE495" };
+
+    public async Task SetTagColorAsync(TagManagerRow row)
+    {
+        row.Tag.Color = string.IsNullOrWhiteSpace(row.Color) ? null : row.Color;
+        await _tags.SetColorAsync(row.Tag.Id, row.Tag.Color);
     }
 
     [RelayCommand]

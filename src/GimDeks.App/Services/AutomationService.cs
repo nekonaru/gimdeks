@@ -85,6 +85,11 @@ public sealed class AutomationService(IAutomationRuleRepository rules, IGameRepo
         {
             "equals" => string.Equals(value, target, StringComparison.OrdinalIgnoreCase),
             "contains" => value.Contains(target, StringComparison.OrdinalIgnoreCase),
+            "regex" => SafeRegex(value, target),
+            "startswith" => value.StartsWith(target, StringComparison.OrdinalIgnoreCase),
+            "endswith" => value.EndsWith(target, StringComparison.OrdinalIgnoreCase),
+            "inlist" => target.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Any(item => string.Equals(value, item, StringComparison.OrdinalIgnoreCase)),
             "greater" => double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var a)
                 && double.TryParse(target, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var b) && a > b,
             "less" => double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var a)
@@ -93,6 +98,19 @@ public sealed class AutomationService(IAutomationRuleRepository rules, IGameRepo
             "notempty" => !string.IsNullOrWhiteSpace(value),
             _ => false,
         };
+    }
+
+    private static bool SafeRegex(string value, string pattern)
+    {
+        try
+        {
+            return System.Text.RegularExpressions.Regex.IsMatch(value, pattern,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
     }
 
     private static bool ApplyAction(Game game, AutomationRule rule)

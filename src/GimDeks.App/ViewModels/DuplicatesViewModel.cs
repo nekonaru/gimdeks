@@ -40,6 +40,7 @@ public partial class DuplicatesViewModel : ObservableObject, IRefreshable
     private readonly IGameRepository _gameRepository;
     private readonly IStorageRepository _storageRepository;
     private readonly IMaintenanceRepository _maintenance;
+    private readonly ITagRepository _tags;
 
     [ObservableProperty]
     private string _summaryText = "";
@@ -47,11 +48,12 @@ public partial class DuplicatesViewModel : ObservableObject, IRefreshable
     [ObservableProperty]
     private string _statusText = "";
 
-    public DuplicatesViewModel(IGameRepository gameRepository, IStorageRepository storageRepository, IMaintenanceRepository maintenance)
+    public DuplicatesViewModel(IGameRepository gameRepository, IStorageRepository storageRepository, IMaintenanceRepository maintenance, ITagRepository tags)
     {
         _gameRepository = gameRepository;
         _storageRepository = storageRepository;
         _maintenance = maintenance;
+        _tags = tags;
         Groups = new ObservableCollection<DuplicateGroup>();
     }
 
@@ -119,6 +121,47 @@ public partial class DuplicatesViewModel : ObservableObject, IRefreshable
                 await _maintenance.AddDuplicateExceptionAsync(ids[i], ids[j]);
             }
         }
+        await ReloadAsync();
+    }
+
+    [RelayCommand]
+    private async Task MergeGroupAsync(DuplicateGroup? group)
+    {
+        if (group is null || group.Members.Count < 2)
+        {
+            return;
+        }
+        if (!DialogService.Confirm(Services.Loc.Get("Ui_Duplicates_MergeTitle"), Services.Loc.Format("Ui_Duplicates_MergeConfirm", group.Members.Count)))
+        {
+            return;
+        }
+
+        var keeper = group.Members.First(m => m.IsKeeper).Game;
+        var pairs = new List<(long GameId, long TagId)>();
+        foreach (var other in group.Members.Where(m => !m.IsKeeper).Select(m => m.Game))
+        {
+            keeper.JumlahMain += other.JumlahMain;
+            keeper.TotalDetik += other.TotalDetik;
+            keeper.Rating = Math.Max(keeper.Rating, other.Rating);
+            keeper.Favorit |= other.Favorit;
+            keeper.UkuranGb = Math.Max(keeper.UkuranGb, other.UkuranGb);
+            if (string.IsNullOrWhiteSpace(keeper.PathExe)) keeper.PathExe = other.PathExe;
+            if (string.IsNullOrWhiteSpace(keeper.FolderPath)) keeper.FolderPath = other.FolderPath;
+            if (string.IsNullOrWhiteSpace(keeper.Versi)) keeper.Versi = other.Versi;
+            if (!string.IsNullOrWhiteSpace(other.Catatan) && !(keeper.Catatan ?? "").Contains(other.Catatan))
+            {
+                keeper.Catatan = string.IsNullOrWhiteSpace(keeper.Catatan) ? other.Catatan : keeper.Catatan + "\n" + other.Catatan;
+            }
+            var tags = await _tags.GetTagsForGameAsync(other.Id);
+            foreach (var tag in tags)
+            {
+                pairs.Add((keeper.Id, tag.Id));
+            }
+            await _gameRepository.DeleteAsync(other.Id);
+        }
+        await _tags.SetTagsForGamesBatchAsync(pairs);
+        await _gameRepository.UpdateAsync(keeper);
+        StatusText = Services.Loc.Format("Ui_Duplicates_Merged", group.Members.Count - 1);
         await ReloadAsync();
     }
 

@@ -14,8 +14,8 @@ public sealed class TagRepository : ITagRepository
     {
         using var connection = _factory.CreateConnection();
         var rows = await connection.QueryAsync(new CommandDefinition(
-            "SELECT id, nama FROM tag ORDER BY lower(nama);", cancellationToken: ct));
-        return rows.Select(r => new Tag { Id = (long)r.id, Nama = (string)r.nama }).ToList();
+            "SELECT id, nama, color FROM tag ORDER BY lower(nama);", cancellationToken: ct));
+        return rows.Select(r => new Tag { Id = (long)r.id, Nama = (string)r.nama, Color = r.color is null ? null : (string)r.color }).ToList();
     }
 
     public async Task<IReadOnlyDictionary<long, List<Tag>>> GetTagsForGamesAsync(
@@ -28,7 +28,7 @@ public sealed class TagRepository : ITagRepository
         }
 
         const string sql = """
-            SELECT gt.game_id, t.id, t.nama
+            SELECT gt.game_id, t.id, t.nama, t.color
             FROM game_tag gt
             JOIN tag t ON t.id = gt.tag_id
             WHERE gt.game_id IN @GameIds
@@ -45,7 +45,7 @@ public sealed class TagRepository : ITagRepository
                 result[gameId] = list;
             }
 
-            list.Add(new Tag { Id = (long)row.id, Nama = (string)row.nama });
+            list.Add(new Tag { Id = (long)row.id, Nama = (string)row.nama, Color = row.color is null ? null : (string)row.color });
         }
 
         return result;
@@ -54,7 +54,7 @@ public sealed class TagRepository : ITagRepository
     public async Task<IReadOnlyList<Tag>> GetTagsForGameAsync(long gameId, CancellationToken ct = default)
     {
         const string sql = """
-            SELECT t.id, t.nama
+            SELECT t.id, t.nama, t.color
             FROM tag t
             JOIN game_tag gt ON gt.tag_id = t.id
             WHERE gt.game_id = @GameId
@@ -126,6 +126,13 @@ public sealed class TagRepository : ITagRepository
         using var connection = _factory.CreateConnection();
         await connection.ExecuteAsync(new CommandDefinition("UPDATE tag SET nama = @Nama WHERE id = @Id;",
             new { Nama = nama.Trim(), Id = id }, cancellationToken: ct));
+    }
+
+    public async Task SetColorAsync(long id, string? color, CancellationToken ct = default)
+    {
+        using var connection = _factory.CreateConnection();
+        await connection.ExecuteAsync(new CommandDefinition("UPDATE tag SET color = @Color WHERE id = @Id;",
+            new { Color = string.IsNullOrWhiteSpace(color) ? null : color.Trim(), Id = id }, cancellationToken: ct));
     }
 
     public async Task MergeAsync(long sourceId, long targetId, CancellationToken ct = default)
