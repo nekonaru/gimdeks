@@ -65,6 +65,8 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
     private readonly IGameNoteRepository _notes;
     private readonly Services.UndoRedoService _undo;
     private readonly IActivityRepository _activity;
+    private readonly Services.AppSettingsService _settings;
+    private readonly List<Game> _launchQueue = new();
     private Dictionary<long, string> _notesByGame = new();
     private string _noteQuery = "";
     private bool _regexSearch;
@@ -105,6 +107,15 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
     private FilterOption _selectedSort = FilterOption.All;
 
     [ObservableProperty]
+    private FilterOption _selectedSort2 = FilterOption.All;
+
+    [ObservableProperty]
+    private bool _pinFavorites;
+
+    [ObservableProperty]
+    private string _queueText = "";
+
+    [ObservableProperty]
     private string _summaryText = "";
 
     [ObservableProperty]
@@ -118,7 +129,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
     [ObservableProperty]
     private string _statusText = "";
 
-    public GameListViewModel(IGameRepository gameRepository, IStorageRepository storageRepository, ITagRepository tagRepository, Services.SessionTrackerService sessionTracker, IFilterPresetRepository presets, IGameNoteRepository notes, Services.UndoRedoService undo, IActivityRepository activity)
+    public GameListViewModel(IGameRepository gameRepository, IStorageRepository storageRepository, ITagRepository tagRepository, Services.SessionTrackerService sessionTracker, IFilterPresetRepository presets, IGameNoteRepository notes, Services.UndoRedoService undo, IActivityRepository activity, Services.AppSettingsService settings)
     {
         _gameRepository = gameRepository;
         _storageRepository = storageRepository;
@@ -128,7 +139,15 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         _notes = notes;
         _undo = undo;
         _activity = activity;
+        _settings = settings;
+        SearchHistory = new ObservableCollection<string>(_settings.Load().RecentSearches ?? new List<string>());
         _filterDebounce.Tick += OnFilterDebounceTick;
+        _sessionTracker.ReminderMinutesProvider = () => _settings.Load().SessionReminderMinutes;
+        _sessionTracker.ReminderRaised += gameId =>
+        {
+            var name = _allGames.FirstOrDefault(g => g.Id == gameId)?.Nama ?? "";
+            StatusText = Services.Loc.Format("Ui_Session_Reminder", name);
+        };
         StatusOptions = new[]
         {
             FilterOption.All,
@@ -156,6 +175,8 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
             new FilterOption("time", "Ui_Sort_Time"),
         };
         _selectedSort = SortOptions[0];
+        SortOptions2 = new[] { new FilterOption("none", "Ui_Sort_None") }.Concat(SortOptions).ToArray();
+        _selectedSort2 = SortOptions2[0];
         StorageOptions = new ObservableCollection<FilterOption> { FilterOption.All };
         TagOptions = new ObservableCollection<FilterOption> { FilterOption.All };
         Rows = new ObservableCollection<GameRow>();
@@ -168,6 +189,9 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
     public IReadOnlyList<FilterOption> StatusOptions { get; }
     public IReadOnlyList<FilterOption> SelesaiOptions { get; }
     public IReadOnlyList<FilterOption> SortOptions { get; }
+    public IReadOnlyList<FilterOption> SortOptions2 { get; }
+    public ObservableCollection<string> SearchHistory { get; }
+    public IReadOnlyList<int> RatingChoices { get; } = Enumerable.Range(0, 6).ToList();
     public ObservableCollection<FilterOption> StorageOptions { get; }
     public ObservableCollection<FilterOption> TagOptions { get; }
     public bool HasSelection => SelectedRows.Count > 0;
@@ -330,8 +354,55 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
     private async void OnFilterDebounceTick(object? sender, EventArgs e)
     {
         _filterDebounce.Stop();
+        RecordSearchHistory();
         await ApplyFiltersAsync();
     }
+
+    private void RecordSearchHistory()
+    {
+        var query = SearchText.Trim();
+        if (query.Length < 2)
+        {
+            return;
+        }
+        SearchHistory.Remove(query);
+        SearchHistory.Insert(0, query);
+        while (SearchHistory.Count > 10)
+        {
+            SearchHistory.RemoveAt(SearchHistory.Count - 1);
+        }
+        var settings = _settings.Load();
+        settings.RecentSearches = SearchHistory.ToList();
+        _settings.Save(settings);
+    }
+
+    private static IOrderedEnumerable<Game> ApplyPrimarySort(IEnumerable<Game> source, string sort) => sort switch
+    {
+        "size" => source.OrderByDescending(g => g.UkuranGb),
+        "played" => source.OrderByDescending(g => g.JumlahMain).ThenByDescending(g => g.DimainkanPada),
+        "recent" => source.OrderByDescending(g => g.DimainkanPada ?? DateTime.MinValue),
+        "status" => source.OrderBy(g => g.Status.ToString(), StringComparer.OrdinalIgnoreCase),
+        "favorite" => source.OrderByDescending(g => g.Favorit).ThenBy(g => g.Nama, StringComparer.CurrentCultureIgnoreCase),
+        "rating" => source.OrderByDescending(g => g.Rating).ThenByDescending(g => g.Favorit),
+        "priority" => source.OrderByDescending(g => g.Prioritas).ThenBy(g => g.Nama, StringComparer.CurrentCultureIgnoreCase),
+        "time" => source.OrderByDescending(g => g.TotalDetik),
+        _ => source.OrderBy(g => g.Nama, StringComparer.CurrentCultureIgnoreCase),
+    };
+
+    private static IOrderedEnumerable<Game> ApplySecondarySort(IOrderedEnumerable<Game> source, string sort) => sort switch
+    {
+        "size" => source.ThenByDescending(g => g.UkuranGb),
+        "played" => source.ThenByDescending(g => g.JumlahMain),
+        "recent" => source.ThenByDescending(g => g.DimainkanPada ?? DateTime.MinValue),
+        "status" => source.ThenBy(g => g.Status.ToString(), StringComparer.OrdinalIgnoreCase),
+        "favorite" => source.ThenByDescending(g => g.Favorit),
+        "rating" => source.ThenByDescending(g => g.Rating),
+        "priority" => source.ThenByDescending(g => g.Prioritas),
+        "time" => source.ThenByDescending(g => g.TotalDetik),
+        "name" => source.ThenBy(g => g.Nama, StringComparer.CurrentCultureIgnoreCase),
+        _ => source,
+    };
+
     private static bool FuzzyMatch(string text, string query)
     {
         if (query.Length < 3 || text.Length < query.Length)
@@ -360,6 +431,8 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
     partial void OnMinSizeChanged(string value) { if (!_suppressFilterChanges) { _ = ApplyFiltersAsync(); } }
     partial void OnMaxSizeChanged(string value) { if (!_suppressFilterChanges) { _ = ApplyFiltersAsync(); } }
     partial void OnSelectedSortChanged(FilterOption value) { if (!_suppressFilterChanges) { _ = ApplyFiltersAsync(); } }
+    partial void OnSelectedSort2Changed(FilterOption value) { if (!_suppressFilterChanges) { _ = ApplyFiltersAsync(); } }
+    partial void OnPinFavoritesChanged(bool value) { if (!_suppressFilterChanges) { _ = ApplyFiltersAsync(); } }
 
     [RelayCommand]
     private async Task ClearFilters()
@@ -479,46 +552,17 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         }
 
         var sort = SelectedSort?.Value ?? "name";
-        IOrderedEnumerable<Game> ordered;
-        if (sort == "size")
+        var orderedGames = ApplySecondarySort(ApplyPrimarySort(filtered, sort), SelectedSort2?.Value ?? "none")
+            .ThenBy(g => g.Urutan)
+            .ToList();
+        if (PinFavorites)
         {
-            ordered = filtered.OrderByDescending(g => g.UkuranGb);
-        }
-        else if (sort == "played")
-        {
-            ordered = filtered.OrderByDescending(g => g.JumlahMain).ThenByDescending(g => g.DimainkanPada);
-        }
-        else if (sort == "recent")
-        {
-            ordered = filtered.OrderByDescending(g => g.DimainkanPada ?? DateTime.MinValue);
-        }
-        else if (sort == "status")
-        {
-            ordered = filtered.OrderBy(g => g.Status.ToString(), StringComparer.OrdinalIgnoreCase);
-        }
-        else if (sort == "favorite")
-        {
-            ordered = filtered.OrderByDescending(g => g.Favorit).ThenBy(g => g.Nama, StringComparer.CurrentCultureIgnoreCase);
-        }
-        else if (sort == "rating")
-        {
-            ordered = filtered.OrderByDescending(g => g.Rating).ThenByDescending(g => g.Favorit);
-        }
-        else if (sort == "priority")
-        {
-            ordered = filtered.OrderByDescending(g => g.Prioritas).ThenBy(g => g.Nama, StringComparer.CurrentCultureIgnoreCase);
-        }
-        else if (sort == "time")
-        {
-            ordered = filtered.OrderByDescending(g => g.TotalDetik);
-        }
-        else
-        {
-            ordered = filtered.OrderBy(g => g.Nama, StringComparer.CurrentCultureIgnoreCase);
+            orderedGames = orderedGames.Where(g => g.Favorit)
+                .Concat(orderedGames.Where(g => !g.Favorit))
+                .ToList();
         }
 
-        var rows = ordered
-            .ThenBy(g => g.Urutan)
+        var rows = orderedGames
             .Select(g => new GameRow
             {
                 Game = g,
@@ -662,6 +706,8 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
             NoteQuery = _noteQuery,
             RegexSearch = _regexSearch,
             Sort = SelectedSort.Value,
+            Sort2 = SelectedSort2.Value,
+            PinFavorites,
             Grid = IsGridView,
         });
         await _presets.SaveAsync(name.Trim(), json);
@@ -695,6 +741,14 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
                 if (root.TryGetProperty("Sort", out var sortNode))
                 {
                     SelectedSort = SortOptions.FirstOrDefault(o => o.Value == sortNode.GetString()) ?? SortOptions[0];
+                }
+                if (root.TryGetProperty("Sort2", out var sort2Node))
+                {
+                    SelectedSort2 = SortOptions2.FirstOrDefault(o => o.Value == sort2Node.GetString()) ?? SortOptions2[0];
+                }
+                if (root.TryGetProperty("PinFavorites", out var pinNode))
+                {
+                    PinFavorites = pinNode.GetBoolean();
                 }
                 if (root.TryGetProperty("Grid", out var gridNode))
                 {
@@ -743,6 +797,92 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         _undo.Push(label,
             () => { _gameRepository.UpdateAsync(Clone(before)).GetAwaiter().GetResult(); ReloadAsync().GetAwaiter().GetResult(); },
             () => { _gameRepository.UpdateAsync(Clone(after)).GetAwaiter().GetResult(); ReloadAsync().GetAwaiter().GetResult(); });
+    }
+
+
+    [RelayCommand]
+    private void QueueSelected()
+    {
+        foreach (var row in SelectedRows)
+        {
+            if (_launchQueue.All(g => g.Id != row.Game.Id))
+            {
+                _launchQueue.Add(row.Game);
+            }
+        }
+        QueueText = Services.Loc.Format("Ui_Queue_Count", _launchQueue.Count);
+        StatusText = QueueText;
+    }
+
+    [RelayCommand]
+    private async Task RunQueueAsync()
+    {
+        if (_launchQueue.Count == 0)
+        {
+            StatusText = Services.Loc.Get("Ui_Queue_Empty");
+            return;
+        }
+        var items = _launchQueue.ToList();
+        var launched = 0;
+        var skipped = 0;
+        foreach (var game in items)
+        {
+            if (_sessionTracker.IsRunning(game.Id) || !Services.GameLauncherService.IsValidExecutable(game.PathExe))
+            {
+                skipped++;
+                continue;
+            }
+            if (await _sessionTracker.LaunchAsync(game))
+            {
+                launched++;
+                await Task.Delay(750);
+            }
+            else
+            {
+                skipped++;
+            }
+        }
+        _launchQueue.Clear();
+        QueueText = Services.Loc.Format("Ui_Queue_Count", 0);
+        StatusText = Services.Loc.Format("Ui_Queue_Done", launched, skipped);
+        await ReloadAsync();
+    }
+
+    public async Task SaveInlineSizeAsync(GameRow row, double value)
+    {
+        if (Math.Abs(row.Game.UkuranGb - value) < 0.0001)
+        {
+            return;
+        }
+        row.Game.UkuranGb = value;
+        await PersistInlineAsync(row);
+    }
+
+    public async Task SaveInlineRatingAsync(GameRow row, int value)
+    {
+        if (row.Game.Rating == value)
+        {
+            return;
+        }
+        row.Game.Rating = value;
+        await PersistInlineAsync(row);
+    }
+
+    public async Task SaveInlinePriorityAsync(GameRow row, int value)
+    {
+        if (row.Game.Prioritas == value)
+        {
+            return;
+        }
+        row.Game.Prioritas = value;
+        await PersistInlineAsync(row);
+    }
+
+    private async Task PersistInlineAsync(GameRow row)
+    {
+        await _gameRepository.UpdateAsync(row.Game);
+        _ = _activity.AddAsync("edit", row.Game.Id, row.Game.Nama);
+        StatusText = Services.Loc.Get("Ui_Inline_Saved");
     }
 
     public async Task SaveFavoritAsync(GameRow row)

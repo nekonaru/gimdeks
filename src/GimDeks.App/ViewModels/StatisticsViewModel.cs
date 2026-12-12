@@ -20,6 +20,15 @@ public sealed class StorageShare
     public string ShareText => $"{ShareFraction * 100:0}%";
 }
 
+public sealed class TagStat
+{
+    public required string Nama { get; init; }
+    public int GameCount { get; init; }
+    public int CompletedCount { get; init; }
+    public double Fraction { get; init; }
+    public string CountText => $"{GameCount} game | {CompletedCount} selesai";
+}
+
 public sealed class BiggestGame
 {
     public required string Nama { get; init; }
@@ -33,6 +42,7 @@ public partial class StatisticsViewModel : ObservableObject, IRefreshable
 {
     private readonly IGameRepository _gameRepository;
     private readonly IStorageRepository _storageRepository;
+    private readonly ITagRepository _tags;
 
     [ObservableProperty]
     private string _totalGamesText = "";
@@ -49,16 +59,22 @@ public partial class StatisticsViewModel : ObservableObject, IRefreshable
     [ObservableProperty]
     private string _summaryText = "";
 
-    public StatisticsViewModel(IGameRepository gameRepository, IStorageRepository storageRepository)
+    [ObservableProperty]
+    private string _periodText = "";
+
+    public StatisticsViewModel(IGameRepository gameRepository, IStorageRepository storageRepository, ITagRepository tags)
     {
         _gameRepository = gameRepository;
         _storageRepository = storageRepository;
+        _tags = tags;
         StorageShares = new ObservableCollection<StorageShare>();
         BiggestGames = new ObservableCollection<BiggestGame>();
+        TagStats = new ObservableCollection<TagStat>();
     }
 
     public ObservableCollection<StorageShare> StorageShares { get; }
     public ObservableCollection<BiggestGame> BiggestGames { get; }
+    public ObservableCollection<TagStat> TagStats { get; }
 
     [RelayCommand]
     private void ExportReport()
@@ -149,5 +165,37 @@ public partial class StatisticsViewModel : ObservableObject, IRefreshable
         }
 
         SummaryText = Services.Loc.Format("Ui_Statistics_Summary", storages.Count, games.Count(g => g.Status == GameStatus.Dikecualikan), games.Count(g => g.Status == GameStatus.Dieliminasi));
+
+        var now = DateTime.UtcNow;
+        var monthStart = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var lastMonthStart = monthStart.AddMonths(-1);
+        var thisMonth = games.Count(g => g.DibuatPada >= monthStart);
+        var lastMonth = games.Count(g => g.DibuatPada >= lastMonthStart && g.DibuatPada < monthStart);
+        PeriodText = Services.Loc.Format("Ui_Stats_Period", thisMonth, lastMonth);
+
+        TagStats.Clear();
+        var tagsByGame = await Task.Run(() => _tags.GetTagsForGamesAsync(games.Select(g => g.Id).ToList()));
+        var gameById = games.ToDictionary(g => g.Id);
+        var stats = new Dictionary<string, (int Count, int Done)>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pair in tagsByGame)
+        {
+            var done = gameById.TryGetValue(pair.Key, out var game) && game.SelesaiMain;
+            foreach (var tag in pair.Value)
+            {
+                stats.TryGetValue(tag.Nama, out var current);
+                stats[tag.Nama] = (current.Count + 1, current.Done + (done ? 1 : 0));
+            }
+        }
+        var maxCount = stats.Count == 0 ? 1 : stats.Values.Max(v => v.Count);
+        foreach (var item in stats.OrderByDescending(kv => kv.Value.Count).Take(10))
+        {
+            TagStats.Add(new TagStat
+            {
+                Nama = item.Key,
+                GameCount = item.Value.Count,
+                CompletedCount = item.Value.Done,
+                Fraction = item.Value.Count / (double)maxCount,
+            });
+        }
     }
 }

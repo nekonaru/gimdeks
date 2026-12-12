@@ -389,6 +389,12 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void OpenShortcuts()
+    {
+        new Views.ShortcutsWindow { Owner = System.Windows.Application.Current.MainWindow }.Show();
+    }
+
+    [RelayCommand]
     private void OpenMini()
     {
         new Views.MiniPlayerWindow(App.Services.GetRequiredService<MiniPlayerViewModel>()).Show();

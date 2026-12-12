@@ -39,6 +39,7 @@
         <KeyBinding Modifiers="Ctrl" Key="Y" Command="{Binding RedoCommand}" />
         <KeyBinding Modifiers="Ctrl" Key="M" Command="{Binding OpenMiniCommand}" />
         <KeyBinding Modifiers="Control+Shift" Key="D" Command="{Binding DetachGameListCommand}" />
+        <KeyBinding Key="F1" Command="{Binding OpenShortcutsCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>

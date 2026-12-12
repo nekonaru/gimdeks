@@ -24,6 +24,15 @@
                 <DataGridTextColumn Header="{DynamicResource Ui_Activity_Time}" Binding="{Binding TimeText}" Width="150" />
                 <DataGridTextColumn Header="{DynamicResource Ui_Activity_Action}" Binding="{Binding ActionText}" Width="140" />
                 <DataGridTextColumn Header="{DynamicResource Ui_Activity_Detail}" Binding="{Binding Entry.Detail}" Width="*" />
+                <DataGridTemplateColumn Header="" Width="90">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="{DynamicResource Ui_Activity_Undo}" Style="{StaticResource MaterialDesignFlatButton}"
+                                    Command="{Binding DataContext.UndoEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" Padding="8,2" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
         <TextBlock Grid.Row="2" Text="{Binding StatusText}" Opacity="0.6" Margin="0,8,0,0" />

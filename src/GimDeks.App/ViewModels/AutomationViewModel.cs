@@ -24,7 +24,7 @@ public partial class AutomationViewModel : ObservableObject, IRefreshable
 
     public ObservableCollection<AutomationRow> Rows { get; } = new();
     public IReadOnlyList<string> Fields { get; } = new[] { "status", "nama", "ukuran_gb", "favorit", "rating", "path_exe" };
-    public IReadOnlyList<string> Operators { get; } = new[] { "equals", "contains", "greater", "less", "empty", "notempty" };
+    public IReadOnlyList<string> Operators { get; } = new[] { "equals", "contains", "regex", "startswith", "endswith", "inlist", "greater", "less", "empty", "notempty" };
     public IReadOnlyList<string> Actions { get; } = new[] { "set_status", "set_favorite", "set_priority", "set_rating" };
 
     [ObservableProperty] private string _newName = "";

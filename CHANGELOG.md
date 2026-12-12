@@ -4,6 +4,30 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## v4.3.0
+
+Complete the remaining deepening items: inline editing, launch queue, one-click health fixes, duplicate merging, and accessibility polish.
+
+## New features
+
+- **Inline editing.** Size, rating, and priority can be edited directly in the game grid without opening the editor.
+- **Secondary sort and pinned favorites.** A second sort key and a pin favorites toggle refine the game list ordering.
+- **Search history.** Recent searches are remembered and offered in the search box.
+- **Launch queue.** Selected games can be queued and launched in sequence with a skipped count for invalid entries.
+- **Session reminder and stats.** Long sessions trigger a reminder, and the detail window shows average, longest, and this-week play time.
+- **Health fixes and reports.** Misplaced games and missing backups can be fixed in place, findings can be exported as HTML, and a daily automatic backup runs on startup.
+- **Duplicate merging.** Duplicate groups can be merged into the keeper with combined tags, play counts, ratings, and notes.
+- **Storage folders, trends, and order.** Each storage can point to a local folder, shows its capacity trend from snapshots, and can be reordered.
+- **Tag statistics and period comparison.** Statistics now show games added this month versus last month and the most used tags.
+- **Automation operators and preview.** Rules support regex, prefix, suffix, and list matching, plus a preview of affected games.
+- **Activity undo and export.** Favorite toggles and additions can be undone from the log, which can also be filtered and exported to CSV.
+- **Tag colors, widget toggles, and shortcut help.** Tags carry a color, dashboard cards can be shown or hidden, and F1 lists every shortcut.
+
+## Improvements
+
+- **Reduced motion.** Page transitions become instant when the system disables client area animation.
+- **Schema version 10.** Adds storage folders and tag colors with the existing automatic upgrade backup.
+
 ## v4.2.0
 
 Finish the deepening roadmap with tag management, accessibility controls, and previews for existing tools.

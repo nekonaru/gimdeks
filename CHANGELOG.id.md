@@ -4,6 +4,30 @@ Semua perubahan penting proyek ini didokumentasikan di sini. Formatnya berdasark
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mengikuti
 [Semantic Versioning](https://semver.org/).
 
+## v4.3.0
+
+Menuntaskan sisa pendalaman: edit inline, antrean peluncuran, perbaikan Pemeriksaan sekali klik, gabung duplikat, dan penyempurnaan aksesibilitas.
+
+## Fitur baru
+
+- **Edit inline.** Ukuran, rating, dan prioritas bisa diubah langsung di grid game tanpa membuka editor.
+- **Sortir kedua dan pin favorit.** Kunci sortir kedua dan tombol pin favorit memperhalus urutan daftar game.
+- **Riwayat pencarian.** Pencarian terakhir diingat dan ditawarkan di kotak pencarian.
+- **Antrean peluncuran.** Game terpilih bisa diantrekan dan diluncurkan berurutan dengan hitungan yang dilewati.
+- **Pengingat dan statistik sesi.** Sesi panjang memicu pengingat, dan jendela detail menampilkan rata-rata, terpanjang, dan waktu main minggu ini.
+- **Perbaikan dan laporan Pemeriksaan.** Game salah tempat dan backup yang hilang bisa diperbaiki di tempat, temuan bisa diekspor ke HTML, dan backup harian otomatis berjalan saat start.
+- **Gabung duplikat.** Grup duplikat digabung ke game yang dipertahankan dengan tag, jumlah main, rating, dan catatan digabungkan.
+- **Folder, tren, dan urutan storage.** Tiap storage bisa menunjuk folder lokal, menampilkan tren kapasitas dari snapshot, dan diatur ulang urutannya.
+- **Statistik tag dan perbandingan periode.** Statistik kini menampilkan game yang ditambah bulan ini versus bulan lalu dan tag yang paling sering dipakai.
+- **Operator dan pratinjau otomatisasi.** Aturan mendukung regex, awalan, akhiran, dan daftar, plus pratinjau game yang terpengaruh.
+- **Urungkan dan ekspor aktivitas.** Perubahan favorit dan penambahan bisa diurungkan dari log, yang juga bisa difilter dan diekspor ke CSV.
+- **Warna tag, toggle widget, dan bantuan shortcut.** Tag memiliki warna, kartu Dashboard bisa ditampilkan atau disembunyikan, dan F1 menampilkan semua shortcut.
+
+## Peningkatan
+
+- **Gerak dikurangi.** Transisi halaman menjadi instan saat sistem menonaktifkan animasi area klien.
+- **Skema versi 10.** Menambah folder storage dan warna tag dengan backup upgrade otomatis yang sudah ada.
+
 ## v4.2.0
 
 Menuntaskan peta jalan pendalaman dengan kelola tag, kontrol aksesibilitas, dan pratinjau pada alat yang sudah ada.

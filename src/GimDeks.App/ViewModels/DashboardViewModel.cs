@@ -70,6 +70,7 @@ public partial class DashboardViewModel : ObservableObject, IRefreshable
     private readonly IDriveLinkRepository _driveLinks;
     private readonly Services.DriveService _driveService;
     private readonly ICapacitySnapshotRepository _snapshots;
+    private readonly Services.AppSettingsService _settings;
 
     [ObservableProperty]
     private string _totalGamesText = "";
@@ -90,6 +91,12 @@ public partial class DashboardViewModel : ObservableObject, IRefreshable
     private string _trendText = "";
 
     [ObservableProperty]
+    private bool _showJourneyCard = true;
+
+    [ObservableProperty]
+    private bool _showChartCard = true;
+
+    [ObservableProperty]
     private double _journeyFraction;
 
     [ObservableProperty]
@@ -102,13 +109,14 @@ public partial class DashboardViewModel : ObservableObject, IRefreshable
 
     public event Action<Page>? JourneyActionRequested;
 
-    public DashboardViewModel(IStorageRepository storageRepository, IGameRepository gameRepository, IDriveLinkRepository driveLinks, Services.DriveService driveService, ICapacitySnapshotRepository snapshots)
+    public DashboardViewModel(IStorageRepository storageRepository, IGameRepository gameRepository, IDriveLinkRepository driveLinks, Services.DriveService driveService, ICapacitySnapshotRepository snapshots, Services.AppSettingsService settings)
     {
         _storageRepository = storageRepository;
         _gameRepository = gameRepository;
         _driveLinks = driveLinks;
         _driveService = driveService;
         _snapshots = snapshots;
+        _settings = settings;
     }
 
     public event Action<long>? OpenStorageGamesRequested;
@@ -196,6 +204,9 @@ public partial class DashboardViewModel : ObservableObject, IRefreshable
             games.Count(g => g.Status == GameStatus.Dieliminasi),
             games.Count(g => g.SelesaiMain));
         HasAnyGames = games.Count > 0;
+        var appSettings = _settings.Load();
+        ShowJourneyCard = appSettings.ShowJourneyCard;
+        ShowChartCard = appSettings.ShowChartCard;
         StatusText = Services.Loc.Format("Ui_Dashboard_StorageCount", Storages.Count);
         UpdateJourney(games);
         await UpdateTrendAsync(totalGb);

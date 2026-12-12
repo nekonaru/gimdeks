@@ -21,6 +21,10 @@ public sealed class AppSettings
     public int WeeklyGoalMinutes { get; set; }
     public int FontScalePercent { get; set; } = 100;
     public bool HighContrast { get; set; }
+    public bool ShowJourneyCard { get; set; } = true;
+    public bool ShowChartCard { get; set; } = true;
+    public List<string> RecentSearches { get; set; } = new();
+    public int SessionReminderMinutes { get; set; }
 }
 
 /// <summary>

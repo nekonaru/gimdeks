@@ -49,6 +49,27 @@ public partial class MainWindow : Window
             new OnboardingWindow().ShowDialog();
             _viewModel.RefreshTexts();
         }
+        _ = RunStartupMaintenanceAsync();
+    }
+
+    private async Task RunStartupMaintenanceAsync()
+    {
+        try
+        {
+            var backup = App.Services.GetRequiredService<GimDeks.Data.DatabaseBackupService>();
+            var backups = backup.ListBackups();
+            var needsBackup = backups.Count == 0
+                || backups.Max(System.IO.File.GetCreationTimeUtc) < DateTime.UtcNow.AddDays(-1);
+            if (needsBackup)
+            {
+                await Task.Run(async () => await backup.BackupAsync());
+            }
+            await _viewModel.Health.RefreshAsync();
+        }
+        catch (Exception exception)
+        {
+            CrashLog.Write(exception);
+        }
     }
 
     internal void ApplyAccessibility(AppSettings settings)

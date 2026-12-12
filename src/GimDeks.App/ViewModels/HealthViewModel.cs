@@ -29,6 +29,7 @@ public sealed class HealthIssue
     };
 
     public string Key => $"{TargetPage}|{TargetId}|{Title}|{Detail}";
+    public string Kind { get; init; } = "";
 }
 
 public partial class HealthViewModel : ObservableObject, IRefreshable
@@ -98,6 +99,7 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
                     Title = storage.Nama,
                     Detail = Services.Loc.Format("Ui_Health_OverLimit",
                         over.ToString("N1", Services.AppCulture.Current)),
+                    Kind = "overlimit",
                     TargetPage = Page.Storage,
                     TargetId = storage.Id,
                 });
@@ -114,6 +116,7 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
                     Severity = HealthSeverity.Warning,
                     Title = linkedStorage?.Nama ?? letter,
                     Detail = Services.Loc.Format("Ui_Health_DriveMissing", letter),
+                    Kind = "drive",
                     TargetPage = Page.Storage,
                     TargetId = storageId,
                 });
@@ -132,6 +135,7 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
                             Severity = HealthSeverity.Warning,
                             Title = linkedStorage?.Nama ?? letter,
                             Detail = Services.Loc.Format("Ui_Health_LowSpace", drive.FreeText),
+                    Kind = "lowspace",
                             TargetPage = Page.Storage,
                             TargetId = storageId,
                         });
@@ -152,6 +156,7 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
                 Severity = HealthSeverity.Info,
                 Title = Services.Loc.Get("Ui_Nav_Duplicates"),
                 Detail = Services.Loc.Format("Ui_Health_DuplicateGroups", duplicates.Count),
+                    Kind = "duplicate",
                 TargetPage = Page.Duplicates,
             });
         }
@@ -164,6 +169,7 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
                 Severity = HealthSeverity.Warning,
                 Title = game.Nama,
                 Detail = Services.Loc.Get("Ui_Health_ZeroSize"),
+                    Kind = "zero",
                 TargetPage = Page.GameList,
                 TargetId = game.Id,
             });
@@ -178,6 +184,7 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
                 Severity = HealthSeverity.Warning,
                 Title = game.Nama,
                 Detail = Services.Loc.Get("Ui_Health_MisplacedStatus"),
+                    Kind = "misplaced",
                 TargetPage = Page.GameList,
                 TargetId = game.Id,
             });
@@ -191,6 +198,7 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
                 Severity = HealthSeverity.Warning,
                 Title = Services.Loc.Get("Ui_Import_BackupNow"),
                 Detail = Services.Loc.Get("Ui_Health_NoBackup"),
+                    Kind = "backup",
                 TargetPage = Page.ImportExport,
             });
         }
@@ -205,6 +213,7 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
                     Severity = HealthSeverity.Warning,
                     Title = Services.Loc.Get("Ui_Import_BackupNow"),
                     Detail = Services.Loc.Format("Ui_Health_StaleBackup", (int)age.TotalDays),
+                    Kind = "backup",
                     TargetPage = Page.ImportExport,
                 });
             }
@@ -218,6 +227,7 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
                 Severity = HealthSeverity.Warning,
                 Title = Services.Loc.Get("Ui_Import_Section"),
                 Detail = Services.Loc.Get("Ui_Health_SourceMissing"),
+                    Kind = "source",
                 TargetPage = Page.ImportExport,
             });
         }
@@ -242,6 +252,78 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
         }
         await _maintenance.AddIgnoreAsync(issue.Key, issue.Title);
         await RefreshInternalAsync();
+    }
+
+    [RelayCommand]
+    private async Task FixAsync(HealthIssue? issue)
+    {
+        if (issue is null)
+        {
+            return;
+        }
+        try
+        {
+            if (issue.Kind == "misplaced" && issue.TargetId is { } gameId)
+            {
+                var game = await _games.GetByIdAsync(gameId);
+                if (game is not null)
+                {
+                    game.StorageId = null;
+                    await _games.UpdateAsync(game);
+                }
+            }
+            else if (issue.Kind == "backup")
+            {
+                await _backup.BackupAsync();
+            }
+            else
+            {
+                OpenIssue(issue);
+                return;
+            }
+            await RefreshInternalAsync();
+        }
+        catch (Exception exception)
+        {
+            Services.CrashLog.Write(exception);
+            SummaryText = Services.Loc.Format("Ui_Health_FixFailed", exception.Message);
+        }
+    }
+
+    [RelayCommand]
+    private void ExportReport()
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Filter = "HTML report (*.html)|*.html",
+            FileName = "gimdeks-health.html",
+            Title = Services.Loc.Get("Ui_Health_ReportTitle"),
+        };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+        try
+        {
+            var lines = new List<string>
+            {
+                "<!doctype html><html><head><meta charset='utf-8'><title>GimDeks Health</title>",
+                "<style>body{font-family:Segoe UI,Arial,sans-serif;margin:40px;color:#14221f}h1{color:#0e6b58}table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}</style>",
+                "</head><body><h1>GimDeks Health Check</h1>",
+                $"<p>{System.Net.WebUtility.HtmlEncode(SummaryText)}</p>",
+                "<table><tr><th>Severity</th><th>Title</th><th>Detail</th></tr>",
+            };
+            foreach (var issue in Issues)
+            {
+                lines.Add($"<tr><td>{System.Net.WebUtility.HtmlEncode(issue.SeverityText)}</td><td>{System.Net.WebUtility.HtmlEncode(issue.Title)}</td><td>{System.Net.WebUtility.HtmlEncode(issue.Detail)}</td></tr>");
+            }
+            lines.Add("</table></body></html>");
+            System.IO.File.WriteAllText(dialog.FileName, string.Join(Environment.NewLine, lines));
+        }
+        catch (Exception exception)
+        {
+            Services.CrashLog.Write(exception);
+        }
     }
 
     [RelayCommand]

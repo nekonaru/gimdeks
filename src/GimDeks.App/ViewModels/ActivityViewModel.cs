@@ -16,7 +16,13 @@ public partial class ActivityViewModel : ObservableObject, IRefreshable
 {
     private readonly IActivityRepository _activity;
 
-    public ActivityViewModel(IActivityRepository activity) => _activity = activity;
+    private readonly IGameRepository _games;
+
+    public ActivityViewModel(IActivityRepository activity, IGameRepository games)
+    {
+        _activity = activity;
+        _games = games;
+    }
 
     public ObservableCollection<ActivityRow> Rows { get; } = new();
 
@@ -44,6 +50,47 @@ public partial class ActivityViewModel : ObservableObject, IRefreshable
     }
 
     partial void OnActionFilterChanged(string value) => _ = LoadAsync();
+
+    [RelayCommand]
+    private async Task UndoEntryAsync(ActivityRow? row)
+    {
+        if (row is null || row.Entry.GameId is not { } gameId)
+        {
+            StatusText = Services.Loc.Get("Ui_Activity_UndoUnsupported");
+            return;
+        }
+        try
+        {
+            if (row.Entry.Aksi == "favorite")
+            {
+                var game = await _games.GetByIdAsync(gameId);
+                if (game is not null)
+                {
+                    game.Favorit = row.Entry.Detail != "1";
+                    await _games.UpdateAsync(game);
+                }
+            }
+            else if (row.Entry.Aksi == "add")
+            {
+                if (!Services.DialogService.Confirm(Services.Loc.Get("Ui_Activity_UndoTitle"), Services.Loc.Format("Ui_Activity_UndoAddConfirm", row.Entry.Detail)))
+                {
+                    return;
+                }
+                await _games.DeleteAsync(gameId);
+            }
+            else
+            {
+                StatusText = Services.Loc.Get("Ui_Activity_UndoUnsupported");
+                return;
+            }
+            await LoadAsync();
+        }
+        catch (Exception exception)
+        {
+            Services.CrashLog.Write(exception);
+            StatusText = Services.Loc.Format("Ui_Activity_UndoFailed", exception.Message);
+        }
+    }
 
     [RelayCommand]
     private void ExportCsv()

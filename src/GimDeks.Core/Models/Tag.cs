@@ -4,6 +4,7 @@ public sealed class Tag
 {
     public long Id { get; set; }
     public required string Nama { get; set; }
+    public string? Color { get; set; }
 }
 
 public sealed class DriveLink

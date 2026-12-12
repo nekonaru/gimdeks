@@ -11,18 +11,49 @@ namespace GimDeks.App.Services;
 /// </summary>
 public sealed class SessionTrackerService
 {
-    private sealed record ActiveSession(CancellationTokenSource Cancellation);
+    private sealed class ActiveSession(CancellationTokenSource cancellation)
+    {
+        public CancellationTokenSource Cancellation { get; } = cancellation;
+        public DateTime Started { get; } = DateTime.UtcNow;
+        public bool Reminded { get; set; }
+    }
 
     private readonly IPlaySessionRepository _sessions;
     private readonly IGameRepository _games;
     private readonly Dictionary<long, ActiveSession> _active = new();
 
     public event Action? SessionEnded;
+    public event Action<long>? ReminderRaised;
+
+    /// <summary>Returns the reminder threshold in minutes, or 0 to disable. Set by the game list.</summary>
+    public Func<int>? ReminderMinutesProvider { get; set; }
+
+    private readonly System.Windows.Threading.DispatcherTimer _reminderTimer;
 
     public SessionTrackerService(IPlaySessionRepository sessions, IGameRepository games)
     {
         _sessions = sessions;
         _games = games;
+        _reminderTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+        _reminderTimer.Tick += OnReminderTick;
+        _reminderTimer.Start();
+    }
+
+    private void OnReminderTick(object? sender, EventArgs e)
+    {
+        var minutes = ReminderMinutesProvider?.Invoke() ?? 0;
+        if (minutes <= 0)
+        {
+            return;
+        }
+        foreach (var pair in _active.ToArray())
+        {
+            if (!pair.Value.Reminded && DateTime.UtcNow - pair.Value.Started > TimeSpan.FromMinutes(minutes))
+            {
+                pair.Value.Reminded = true;
+                ReminderRaised?.Invoke(pair.Key);
+            }
+        }
     }
 
     public bool IsRunning(long gameId) => _active.ContainsKey(gameId);

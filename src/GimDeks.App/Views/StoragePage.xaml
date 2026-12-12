@@ -91,6 +91,10 @@
                         <TextBox Text="{Binding EditGrup, UpdateSourceTrigger=PropertyChanged}" Margin="0,10,0,0"
                                  materialDesign:HintAssist.Hint="{DynamicResource Ui_Storage_GroupHint}"
                                  Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                        <TextBox Text="{Binding EditFolderPath, UpdateSourceTrigger=PropertyChanged}" Margin="0,10,0,0"
+                                 materialDesign:HintAssist.Hint="{DynamicResource Ui_Storage_FolderHint}"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                        <TextBlock Text="{Binding TrendText}" Opacity="0.6" FontSize="11" Margin="0,6,0,0" />
                         <Grid Margin="0,10,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="220" />
@@ -113,7 +117,11 @@
                                     Command="{Binding SaveChangesCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,10,0" />
                             <Button Content="{DynamicResource Ui_Storage_Delete}" Style="{StaticResource MaterialDesignOutlinedButton}"
                                     Foreground="#FF8A8A" BorderBrush="#FF8A8A"
-                                    Command="{Binding DeleteStorageCommand}" IsEnabled="{Binding HasSelection}" />
+                                    Command="{Binding DeleteStorageCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,10,0" />
+                            <Button Content="{DynamicResource Ui_Storage_MoveUp}" Style="{StaticResource MaterialDesignOutlinedButton}"
+                                    Command="{Binding MoveStorageUpCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,6,0" Padding="10,3" />
+                            <Button Content="{DynamicResource Ui_Storage_MoveDown}" Style="{StaticResource MaterialDesignOutlinedButton}"
+                                    Command="{Binding MoveStorageDownCommand}" IsEnabled="{Binding HasSelection}" Padding="10,3" />
                         </StackPanel>
                         <TextBlock Text="{Binding StatusText}" Opacity="0.75" Margin="0,10,0,0" TextWrapping="Wrap" />
                     </StackPanel>

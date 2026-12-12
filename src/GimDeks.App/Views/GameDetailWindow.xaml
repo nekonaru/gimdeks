@@ -176,6 +176,7 @@
                 </Grid>
 
                 <TextBlock Text="{DynamicResource Ui_Detail_Sessions}" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,8" />
+                <TextBlock Text="{Binding SessionStatsText}" Opacity="0.7" Margin="0,0,0,8" />
                 <ItemsControl ItemsSource="{Binding Sessions}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:SessionView}">
