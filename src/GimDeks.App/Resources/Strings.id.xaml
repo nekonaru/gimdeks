@@ -659,4 +659,10 @@ Data yang dikirim ke internet hanya judul game. Lanjutkan?</sys:String>
   <sys:String x:Key="Ui_Storage_TrendNone">Belum ada snapshot sebelumnya.</sys:String>
   <sys:String x:Key="Ui_Storage_MoveUp">Pindah atas</sys:String>
   <sys:String x:Key="Ui_Storage_MoveDown">Pindah bawah</sys:String>
+  <sys:String x:Key="Ui_Tray_Open">Buka GimDeks</sys:String>
+  <sys:String x:Key="Ui_Tray_QuickPlay">Main Cepat</sys:String>
+  <sys:String x:Key="Ui_Tray_Backup">Backup sekarang</sys:String>
+  <sys:String x:Key="Ui_Tray_Exit">Keluar</sys:String>
+  <sys:String x:Key="Ui_Tray_BackupDone">Backup dibuat dari tray.</sys:String>
+  <sys:String x:Key="Ui_Settings_MinimizeToTray">Minimalkan ke tray</sys:String>
 </ResourceDictionary>

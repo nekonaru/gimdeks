@@ -37,6 +37,7 @@ public partial class App : Application
             Services.GetRequiredService<LocalizationService>().Apply(settings.Load().UiLanguage);
             var initializer = Services.GetRequiredService<DatabaseInitializer>();
             initializer.EnsureCreated();
+            _ = Services.GetRequiredService<TrayService>();
         }
         catch (Exception exception)
         {
@@ -48,6 +49,19 @@ public partial class App : Application
                 MessageBoxImage.Error);
             Shutdown(1);
         }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        try
+        {
+            Services?.GetService<TrayService>()?.Dispose();
+        }
+        catch
+        {
+            // Best effort on shutdown.
+        }
+        base.OnExit(e);
     }
 
     private static ServiceProvider BuildServices()
@@ -109,6 +123,7 @@ public partial class App : Application
         services.AddSingleton<ScanGamesViewModel>();
         services.AddSingleton<BackupManagerViewModel>();
         services.AddSingleton<SettingsViewModel>();
+        services.AddSingleton<TrayService>();
         services.AddSingleton<ActivityViewModel>();
         services.AddSingleton<MiniPlayerViewModel>();
         services.AddSingleton<AutomationService>();

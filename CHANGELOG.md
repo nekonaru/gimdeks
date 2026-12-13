@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## v4.4.0
+
+Complete the last deferred items: a system tray icon and search highlighting in the grid.
+
+## New features
+
+- **System tray.** GimDeks now shows a tray icon with Open, Quick Play, Backup now, and Exit. Double-clicking the icon restores the window, and minimizing can hide to the tray from Settings.
+- **Search highlighting.** The first match of the current search text is emphasized in the Name and Version columns of the game list.
+
+## Improvements
+
+- **Search box reliability.** Recording a search into history no longer clears the box while typing.
+- **Readable name column.** Column widths are balanced so the game name stays visible at the minimum window size.
+
 ## v4.3.0
 
 Complete the remaining deepening items: inline editing, launch queue, one-click health fixes, duplicate merging, and accessibility polish.

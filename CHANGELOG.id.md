@@ -4,6 +4,20 @@ Semua perubahan penting proyek ini didokumentasikan di sini. Formatnya berdasark
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mengikuti
 [Semantic Versioning](https://semver.org/).
 
+## v4.4.0
+
+Menuntaskan dua hal terakhir yang tertunda: ikon system tray dan highlight pencarian di grid.
+
+## Fitur baru
+
+- **System tray.** GimDeks kini menampilkan ikon tray dengan menu Buka, Main Cepat, Backup sekarang, dan Keluar. Klik dua kali pada ikon memulihkan jendela, dan meminimalkan bisa disembunyikan ke tray dari Pengaturan.
+- **Highlight pencarian.** Kecocokan pertama dari teks pencarian disorot pada kolom Nama dan Versi di daftar game.
+
+## Peningkatan
+
+- **Kotak pencarian lebih andal.** Pencatatan pencarian ke riwayat tidak lagi mengosongkan kotak saat mengetik.
+- **Kolom nama mudah dibaca.** Lebar kolom diseimbangkan agar nama game tetap terlihat pada ukuran jendela minimum.
+
 ## v4.3.0
 
 Menuntaskan sisa pendalaman: edit inline, antrean peluncuran, perbaikan Pemeriksaan sekali klik, gabung duplikat, dan penyempurnaan aksesibilitas.

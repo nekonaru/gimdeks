@@ -79,6 +79,8 @@ GimDeks mengelola koleksi game di banyak drive (HDD eksternal, HDD laptop, dan S
 | --- | --- |
 | **Dashboard** | Satu kartu per storage: jumlah game, total GB, sisa ruang, progress bar, dan lencana peringatan saat melebihi batas. |
 | **Daftar Game** | Tabel yang bisa diurutkan, dicari, dan difilter (status, storage, rentang ukuran) dengan virtualisasi untuk ribuan game. |
+| **System tray** | Ikon tray dengan Main Cepat, backup sekali klik, dan minimalkan ke tray opsional. |
+| **Highlight pencarian** | Teks yang cocok disorot pada kolom Nama dan Versi. |
 | **Edit inline** | Ubah ukuran, rating, dan prioritas langsung di grid. |
 | **Antrean dan pengingat peluncuran** | Antrekan game terpilih, dapat pengingat pada sesi panjang, dan lihat statistik sesi. |
 | **Perbaikan Pemeriksaan sekali klik** | Perbaiki game salah tempat dan backup hilang dari halaman Pemeriksaan, lalu ekspor laporan. |
