@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## v4.4.1
+
+Polish pass: complete search highlighting, weekly goal progress, safer launching, typed custom fields, chart export, and backup verification.
+
+## Improvements
+
+- **Complete highlighting.** Every match is emphasized, regex mode highlights pattern matches, and fuzzy results highlight the matched letters.
+- **Weekly goal progress.** The dashboard shows minutes played this week against the configured goal.
+- **Launch pre-check.** Launching is refused with a clear message when the linked drive is disconnected.
+- **Typed custom fields.** Date fields use a date picker and choice fields offer previously used values in the game editor.
+- **Chart PNG export.** Storage share bars on the Statistics page can be saved as a PNG image.
+- **Backup test.** The Backup Manager can run an integrity check on the selected backup without restoring it.
+
 ## v4.4.0
 
 Complete the last deferred items: a system tray icon and search highlighting in the grid.

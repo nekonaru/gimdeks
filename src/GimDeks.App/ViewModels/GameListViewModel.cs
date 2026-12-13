@@ -66,9 +66,13 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
     private readonly Services.UndoRedoService _undo;
     private readonly IActivityRepository _activity;
     private readonly Services.AppSettingsService _settings;
+    private readonly IDriveLinkRepository _driveLinks;
+    private readonly Services.DriveService _drives;
     private readonly List<Game> _launchQueue = new();
     private Dictionary<long, string> _notesByGame = new();
     private string _noteQuery = "";
+
+    [ObservableProperty]
     private bool _regexSearch;
     private readonly DispatcherTimer _filterDebounce = new()
     {
@@ -129,7 +133,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
     [ObservableProperty]
     private string _statusText = "";
 
-    public GameListViewModel(IGameRepository gameRepository, IStorageRepository storageRepository, ITagRepository tagRepository, Services.SessionTrackerService sessionTracker, IFilterPresetRepository presets, IGameNoteRepository notes, Services.UndoRedoService undo, IActivityRepository activity, Services.AppSettingsService settings)
+    public GameListViewModel(IGameRepository gameRepository, IStorageRepository storageRepository, ITagRepository tagRepository, Services.SessionTrackerService sessionTracker, IFilterPresetRepository presets, IGameNoteRepository notes, Services.UndoRedoService undo, IActivityRepository activity, Services.AppSettingsService settings, IDriveLinkRepository driveLinks, Services.DriveService drives)
     {
         _gameRepository = gameRepository;
         _storageRepository = storageRepository;
@@ -140,6 +144,8 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         _undo = undo;
         _activity = activity;
         _settings = settings;
+        _driveLinks = driveLinks;
+        _drives = drives;
         SearchHistory = new ObservableCollection<string>(_settings.Load().RecentSearches ?? new List<string>());
         _filterDebounce.Tick += OnFilterDebounceTick;
         _sessionTracker.ReminderMinutesProvider = () => _settings.Load().SessionReminderMinutes;
@@ -316,7 +322,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         MinSize = "";
         MaxSize = "";
         _noteQuery = "";
-        _regexSearch = false;
+        RegexSearch = false;
     }
 
     private void SelectGameById(long gameId)
@@ -487,7 +493,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
 
         if (!string.IsNullOrWhiteSpace(search))
         {
-            if (_regexSearch)
+            if (RegexSearch)
             {
                 try
                 {
@@ -656,6 +662,18 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
             return;
         }
 
+        if (game.StorageId is { } storageId)
+        {
+            var links = await _driveLinks.GetAllAsync();
+            if (links.TryGetValue(storageId, out var letter)
+                && !string.IsNullOrWhiteSpace(letter)
+                && !_drives.GetReadyDriveLetters().Contains(letter))
+            {
+                StatusText = Services.Loc.Format("Ui_Launch_DriveDisconnected", letter);
+                return;
+            }
+        }
+
         if (!await _sessionTracker.LaunchAsync(game))
         {
             StatusText = Services.Loc.Get("Ui_GameList_LaunchFailed");
@@ -690,7 +708,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
             MinSize = criteria.MinGb;
             MaxSize = criteria.MaxGb;
             _noteQuery = criteria.Note;
-            _regexSearch = criteria.Regex;
+            RegexSearch = criteria.Regex;
         }
         finally
         {
@@ -718,7 +736,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
             MinSize,
             MaxSize,
             NoteQuery = _noteQuery,
-            RegexSearch = _regexSearch,
+            RegexSearch,
             Sort = SelectedSort.Value,
             Sort2 = SelectedSort2.Value,
             PinFavorites,
@@ -748,7 +766,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
                 MinSize = root.GetProperty("MinSize").GetString() ?? "";
                 MaxSize = root.GetProperty("MaxSize").GetString() ?? "";
                 _noteQuery = root.GetProperty("NoteQuery").GetString() ?? "";
-                _regexSearch = root.GetProperty("RegexSearch").GetBoolean();
+                RegexSearch = root.GetProperty("RegexSearch").GetBoolean();
                 SelectedStatus = StatusOptions.FirstOrDefault(o => o.Value == root.GetProperty("SelectedStatus").GetString()) ?? FilterOption.All;
                 SelectedTag = TagOptions.FirstOrDefault(o => o.Value == root.GetProperty("SelectedTag").GetString()) ?? FilterOption.All;
                 SelectedSelesai = SelesaiOptions.FirstOrDefault(o => o.Value == root.GetProperty("SelectedSelesai").GetString()) ?? FilterOption.All;

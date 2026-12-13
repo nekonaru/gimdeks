@@ -69,6 +69,16 @@
                 </StackPanel>
             </Border>
 
+            <Border Background="{StaticResource GimDeksCard}" CornerRadius="14" Padding="18" Margin="0,0,0,20"
+                    Visibility="{Binding ShowWeeklyGoal, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Ui_WeeklyGoal_Title}" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding WeeklyGoalText}" Opacity="0.8" Margin="0,4,0,8" />
+                    <ProgressBar Height="8" Maximum="1" Value="{Binding WeeklyGoalFraction}"
+                                 Foreground="{StaticResource GimDeksAmber}" Background="#1E2A26" />
+                </StackPanel>
+            </Border>
+
             <Border Background="{StaticResource GimDeksCardGradient}" CornerRadius="14" Padding="18" Margin="0,0,0,20"
                     Visibility="{Binding HasAnyGames, Converter={StaticResource BooleanToVisibilityConverter}}"
                     BorderThickness="0,1,0,0" BorderBrush="{StaticResource GimDeksTileTeal}">

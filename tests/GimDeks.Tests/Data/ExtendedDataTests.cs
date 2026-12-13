@@ -89,6 +89,33 @@ public sealed class ExtendedDataTests : IDisposable
     }
 
     [Fact]
+    public async Task CustomFieldDistinctValuesAndTagColorRoundtrip()
+    {
+        var factory = new SqliteConnectionFactory(Path.Combine(_tempDir, "fields.db"));
+        new DatabaseInitializer(factory).EnsureCreated();
+        var fields = new CustomFieldRepository(factory);
+        var tags = new TagRepository(factory);
+        var games = new GameRepository(factory);
+
+        var fieldId = await fields.AddAsync("Platform", "choice");
+        var firstId = await games.AddAsync(new Core.Models.Game { Nama = "First", Status = Core.Models.GameStatus.SudahAda });
+        var secondId = await games.AddAsync(new Core.Models.Game { Nama = "Second", Status = Core.Models.GameStatus.SudahAda });
+        await fields.SetValuesAsync(firstId, new Dictionary<long, string?> { [fieldId] = "PC" });
+        await fields.SetValuesAsync(secondId, new Dictionary<long, string?> { [fieldId] = "PS5" });
+
+        var distinct = await fields.GetDistinctValuesAsync(fieldId);
+        Assert.Equal(2, distinct.Count);
+        Assert.Contains("PC", distinct);
+        Assert.Contains("PS5", distinct);
+
+        var tagId = await tags.EnsureAsync("Fav");
+        await tags.SetColorAsync(tagId, "#FFB020");
+        var tag = Assert.Single(await tags.GetAllAsync());
+        Assert.Equal("#FFB020", tag.Color);
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+    }
+
+    [Fact]
     public async Task FavoriteRatingAndSessionRoundtrip()
     {
         var factory = new SqliteConnectionFactory(Path.Combine(_tempDir, "round.db"));

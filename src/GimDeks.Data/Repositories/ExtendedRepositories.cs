@@ -386,6 +386,15 @@ public sealed class CustomFieldRepository(SqliteConnectionFactory factory) : ICu
         return rows.ToDictionary<dynamic, long, string?>(r => (long)r.field_id, r => r.nilai is null ? null : (string)r.nilai);
     }
 
+    public async Task<IReadOnlyList<string>> GetDistinctValuesAsync(long fieldId, CancellationToken ct = default)
+    {
+        using var connection = factory.CreateConnection();
+        var rows = await connection.QueryAsync<string>(new CommandDefinition(
+            "SELECT DISTINCT nilai FROM nilai_field WHERE field_id = @FieldId AND nilai IS NOT NULL AND nilai <> '' ORDER BY nilai;",
+            new { FieldId = fieldId }, cancellationToken: ct));
+        return rows.ToList();
+    }
+
     public async Task SetValuesAsync(long gameId, IReadOnlyDictionary<long, string?> values, CancellationToken ct = default)
     {
         using var connection = factory.CreateConnection();

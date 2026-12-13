@@ -665,4 +665,12 @@ Only the game title is sent to the internet. Continue?</sys:String>
   <sys:String x:Key="Ui_Tray_Exit">Exit</sys:String>
   <sys:String x:Key="Ui_Tray_BackupDone">Backup created from tray.</sys:String>
   <sys:String x:Key="Ui_Settings_MinimizeToTray">Minimize to tray</sys:String>
+  <sys:String x:Key="Ui_WeeklyGoal_Title">Weekly goal</sys:String>
+  <sys:String x:Key="Ui_WeeklyGoal_Progress">{0} of {1} minutes this week</sys:String>
+  <sys:String x:Key="Ui_Launch_DriveDisconnected">Drive {0} is not connected. Connect it before launching.</sys:String>
+  <sys:String x:Key="Ui_Stats_ExportChart">Export chart PNG</sys:String>
+  <sys:String x:Key="Ui_Stats_ExportChartTitle">Save capacity chart</sys:String>
+  <sys:String x:Key="Ui_Backup_Test">Test backup</sys:String>
+  <sys:String x:Key="Ui_Backup_TestOk">Integrity check passed.</sys:String>
+  <sys:String x:Key="Ui_Backup_TestFailed">Integrity check failed: {0}</sys:String>
 </ResourceDictionary>

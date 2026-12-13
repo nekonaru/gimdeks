@@ -14,6 +14,8 @@ public partial class GameEditDialog : Window
     private readonly List<Storage> _storages;
     private readonly Game? _original;
     private readonly Dictionary<long, TextBox> _customBoxes = new();
+    private readonly Dictionary<long, ComboBox> _customCombos = new();
+    private readonly Dictionary<long, DatePicker> _customDates = new();
 
     public GameEditDialog(IReadOnlyList<Storage> storages, Game? original, string? tagText = null)
     {
@@ -106,25 +108,65 @@ public partial class GameEditDialog : Window
         foreach (var field in fields)
         {
             var label = new TextBlock { Text = field.Nama, Opacity = 0.8 };
-            var box = new TextBox
-            {
-                Margin = new Thickness(0, 4, 0, 10),
-                Text = values.TryGetValue(field.Id, out var value) ? value ?? "" : "",
-            };
-            _customBoxes[field.Id] = box;
             CustomFieldsPanel.Children.Add(label);
-            CustomFieldsPanel.Children.Add(box);
+            var current = values.TryGetValue(field.Id, out var value) ? value ?? "" : "";
+            var type = field.Tipe.ToLowerInvariant();
+            if (type == "date")
+            {
+                var picker = new DatePicker { Margin = new Thickness(0, 4, 0, 10) };
+                if (DateTime.TryParse(current, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                {
+                    picker.SelectedDate = parsed;
+                }
+                _customDates[field.Id] = picker;
+                CustomFieldsPanel.Children.Add(picker);
+            }
+            else if (type == "choice")
+            {
+                var choices = await repo.GetDistinctValuesAsync(field.Id);
+                var combo = new ComboBox
+                {
+                    Margin = new Thickness(0, 4, 0, 10),
+                    IsEditable = true,
+                    ItemsSource = choices,
+                    Text = current,
+                };
+                _customCombos[field.Id] = combo;
+                CustomFieldsPanel.Children.Add(combo);
+            }
+            else
+            {
+                var box = new TextBox
+                {
+                    Margin = new Thickness(0, 4, 0, 10),
+                    Text = current,
+                };
+                _customBoxes[field.Id] = box;
+                CustomFieldsPanel.Children.Add(box);
+            }
         }
     }
 
     public async Task SaveCustomFieldsAsync(long gameId)
     {
-        if (_customBoxes.Count == 0)
+        if (_customBoxes.Count == 0 && _customCombos.Count == 0 && _customDates.Count == 0)
         {
             return;
         }
         var repo = App.Services.GetRequiredService<GimDeks.Core.Interfaces.ICustomFieldRepository>();
-        var values = _customBoxes.ToDictionary(p => p.Key, p => string.IsNullOrWhiteSpace(p.Value.Text) ? null : p.Value.Text.Trim());
+        var values = new Dictionary<long, string?>();
+        foreach (var pair in _customBoxes)
+        {
+            values[pair.Key] = string.IsNullOrWhiteSpace(pair.Value.Text) ? null : pair.Value.Text.Trim();
+        }
+        foreach (var pair in _customCombos)
+        {
+            values[pair.Key] = string.IsNullOrWhiteSpace(pair.Value.Text) ? null : pair.Value.Text.Trim();
+        }
+        foreach (var pair in _customDates)
+        {
+            values[pair.Key] = pair.Value.SelectedDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        }
         await repo.SetValuesAsync(gameId, values);
     }
 
