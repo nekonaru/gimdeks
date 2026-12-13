@@ -13,6 +13,7 @@ public partial class MainWindow : Window
 {
     private readonly AppSettingsService _settings;
     private readonly MainViewModel _viewModel;
+    private readonly TrayService _tray;
 
     public MainWindow()
     {
@@ -32,6 +33,11 @@ public partial class MainWindow : Window
         }
 
         _viewModel = App.Services.GetRequiredService<MainViewModel>();
+        _tray = App.Services.GetRequiredService<TrayService>();
+        _tray.RestoreRequested += OnTrayRestore;
+        _tray.QuickPlayRequested += () => _viewModel.OpenMiniCommand.Execute(null);
+        _tray.BackupRequested += OnTrayBackup;
+        _tray.ExitRequested += () => System.Windows.Application.Current.Shutdown();
         DataContext = _viewModel;
         ApplyAccessibility(loaded);
         App.Services.GetRequiredService<Services.ThemingService>().Apply(_viewModel.IsLightTheme);
@@ -39,6 +45,40 @@ public partial class MainWindow : Window
         _viewModel.NavigateTo(target);
         Loaded += OnFirstLoaded;
         Closing += OnClosing;
+        StateChanged += OnWindowStateChanged;
+    }
+
+    private void OnWindowStateChanged(object? sender, EventArgs e)
+    {
+        if (WindowState == WindowState.Minimized && _settings.Load().MinimizeToTray)
+        {
+            Hide();
+        }
+    }
+
+    private void OnTrayRestore()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = WindowState.Normal;
+        }
+        Activate();
+        Focus();
+    }
+
+    private async void OnTrayBackup()
+    {
+        try
+        {
+            var backup = App.Services.GetRequiredService<GimDeks.Data.DatabaseBackupService>();
+            await Task.Run(async () => await backup.BackupAsync());
+            _viewModel.StatusBarText = Services.Loc.Get("Ui_Tray_BackupDone");
+        }
+        catch (Exception exception)
+        {
+            CrashLog.Write(exception);
+        }
     }
 
     private void OnFirstLoaded(object sender, System.Windows.RoutedEventArgs e)
@@ -180,6 +220,7 @@ public partial class MainWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
+        StateChanged -= OnWindowStateChanged;
         _viewModel.StopWatcher();
         try
         {

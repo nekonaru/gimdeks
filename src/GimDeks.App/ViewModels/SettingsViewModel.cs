@@ -50,6 +50,9 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
     private bool _showChartCard = true;
 
     [ObservableProperty]
+    private bool _minimizeToTray;
+
+    [ObservableProperty]
     private string _fontScale = "100";
 
     [ObservableProperty]
@@ -84,6 +87,7 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
         SessionReminder = settings.SessionReminderMinutes.ToString(AppCulture.Current);
         ShowJourneyCard = settings.ShowJourneyCard;
         ShowChartCard = settings.ShowChartCard;
+        MinimizeToTray = settings.MinimizeToTray;
         HighContrast = settings.HighContrast;
         IsLightTheme = settings.IsLightTheme;
         Fields = await Task.Run(() => _fields.GetAllAsync());
@@ -124,6 +128,7 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
         settings.HighContrast = HighContrast;
         settings.ShowJourneyCard = ShowJourneyCard;
         settings.ShowChartCard = ShowChartCard;
+        settings.MinimizeToTray = MinimizeToTray;
         if (int.TryParse(SessionReminder.Trim(), out var reminder) && reminder is >= 0 and <= 10000)
         {
             settings.SessionReminderMinutes = reminder;

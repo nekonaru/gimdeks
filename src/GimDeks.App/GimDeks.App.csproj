@@ -4,13 +4,14 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
+    <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>GimDeks.App</RootNamespace>
-    <Version>4.3.0</Version>
-    <AssemblyVersion>4.3.0.1</AssemblyVersion>
-    <FileVersion>4.3.0.1</FileVersion>
+    <Version>4.4.0</Version>
+    <AssemblyVersion>4.4.0.1</AssemblyVersion>
+    <FileVersion>4.4.0.1</FileVersion>
     <ApplicationIcon>assets\gimdeks.ico</ApplicationIcon>
     <AssemblyName>GimDeks</AssemblyName>
     <Company>Nicolas Dwi Dharma</Company>
@@ -45,6 +46,9 @@
   </ItemGroup>
 
 </Project>
+
+
+
 
 
 

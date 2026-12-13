@@ -365,6 +365,11 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         {
             return;
         }
+        if (SearchHistory.Count > 0 && SearchHistory[0] == query)
+        {
+            return;
+        }
+        var current = SearchText;
         SearchHistory.Remove(query);
         SearchHistory.Insert(0, query);
         while (SearchHistory.Count > 10)
@@ -374,6 +379,15 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         var settings = _settings.Load();
         settings.RecentSearches = SearchHistory.ToList();
         _settings.Save(settings);
+        // Changing the combo items clears its editable text; restore it once.
+        // The next tick sees the query already at the front and does nothing.
+        System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+        {
+            if (SearchText != current)
+            {
+                SearchText = current;
+            }
+        });
     }
 
     private static IOrderedEnumerable<Game> ApplyPrimarySort(IEnumerable<Game> source, string sort) => sort switch

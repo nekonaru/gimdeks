@@ -1,8 +1,9 @@
-<UserControl x:Class="GimDeks.App.Views.GameListPage"
+<UserControl x:Class="GimDeks.App.Views.GameListPage" x:Name="GameListRoot"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-             xmlns:vm="clr-namespace:GimDeks.App.ViewModels">
+             xmlns:vm="clr-namespace:GimDeks.App.ViewModels"
+             xmlns:views="clr-namespace:GimDeks.App.Views">
     <Grid Margin="24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -208,7 +209,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Rating}" Width="120">
+                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Rating}" Width="100">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal">
@@ -220,7 +221,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Priority}" Width="80">
+                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Priority}" Width="60">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBox Text="{Binding Game.Prioritas}" LostFocus="PriorityTextBox_OnLostFocus"
@@ -237,8 +238,24 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="{DynamicResource Ui_Col_Name}" Binding="{Binding Game.Nama}" Width="*" />
-                <DataGridTextColumn Header="{DynamicResource Ui_Col_Version}" Binding="{Binding Game.Versi}" Width="100" />
+                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Name}" Width="*" MinWidth="170" SortMemberPath="Game.Nama">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <views:HighlightTextBlock SourceText="{Binding Game.Nama}"
+                                                      SearchQuery="{Binding DataContext.SearchText, ElementName=GameListRoot}"
+                                                      TextTrimming="CharacterEllipsis" ToolTip="{Binding Game.Nama}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Version}" Width="70" SortMemberPath="Game.Versi">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <views:HighlightTextBlock SourceText="{Binding Game.Versi}"
+                                                      SearchQuery="{Binding DataContext.SearchText, ElementName=GameListRoot}"
+                                                      TextTrimming="CharacterEllipsis" ToolTip="{Binding Game.Versi}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Size}" Width="110">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -247,10 +264,10 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="{DynamicResource Ui_Col_Status}" Binding="{Binding StatusText}" Width="135" />
-                <DataGridTextColumn Header="{DynamicResource Ui_Col_Played}" Binding="{Binding PlayText}" Width="110" />
-                <DataGridTextColumn Header="{DynamicResource Ui_Col_Storage}" Binding="{Binding StorageName}" Width="160" />
-                <DataGridTextColumn Header="{DynamicResource Ui_Col_Tag}" Binding="{Binding TagsText}" Width="150" />
+                <DataGridTextColumn Header="{DynamicResource Ui_Col_Status}" Binding="{Binding StatusText}" Width="115" />
+                <DataGridTextColumn Header="{DynamicResource Ui_Col_Played}" Binding="{Binding PlayText}" Width="90" />
+                <DataGridTextColumn Header="{DynamicResource Ui_Col_Storage}" Binding="{Binding StorageName}" Width="120" />
+                <DataGridTextColumn Header="{DynamicResource Ui_Col_Tag}" Binding="{Binding TagsText}" Width="110" />
             </DataGrid.Columns>
         </DataGrid>
 
