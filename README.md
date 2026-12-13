@@ -79,6 +79,7 @@ GimDeks manages a game collection across multiple drives (external HDDs, laptop 
 | --- | --- |
 | **Dashboard** | One card per storage: game count, GB used, remaining space, progress bar, and a badge when the storage is over its limit. |
 | **Game list** | Sortable, searchable, filterable table (status, storage, size range) with virtualization for thousands of games. |
+| **Undo from log** | Restore previous values, tags, and custom fields from any edit entry. |
 | **Draggable widgets** | Reorder dashboard cards by dragging their titles. The order is remembered. |
 | **Inline name editing** | Edit game names and versions in place with double-click or F2. |
 | **Undo from log** | Restore previous values from any edit entry in the activity log. |

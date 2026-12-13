@@ -6,7 +6,8 @@ namespace GimDeks.App.Services;
 /// <summary>Serializes the editable fields of a game for activity undo snapshots.</summary>
 public static class GameSnapshot
 {
-    public static string Serialize(Game game) => JsonSerializer.Serialize(new
+    public static string Serialize(Game game, IReadOnlyList<string>? tagNames = null,
+        IReadOnlyDictionary<long, string?>? customValues = null) => JsonSerializer.Serialize(new
     {
         game.Nama,
         game.Versi,
@@ -23,6 +24,8 @@ public static class GameSnapshot
         game.FolderPath,
         game.TargetMinutes,
         game.SelesaiMain,
+        Tags = tagNames,
+        Custom = customValues?.ToDictionary(pair => pair.Key.ToString(System.Globalization.CultureInfo.InvariantCulture), pair => pair.Value),
     });
 
     public static void Apply(Game game, string json)

@@ -46,6 +46,16 @@ public partial class MainWindow : Window
         Loaded += OnFirstLoaded;
         Closing += OnClosing;
         StateChanged += OnWindowStateChanged;
+        PreviewKeyDown += OnPreviewKeyDown;
+    }
+
+    private void OnPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.F1)
+        {
+            _viewModel.OpenShortcutsCommand.Execute(null);
+            e.Handled = true;
+        }
     }
 
     private void OnWindowStateChanged(object? sender, EventArgs e)

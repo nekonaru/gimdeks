@@ -17,11 +17,15 @@ public partial class ActivityViewModel : ObservableObject, IRefreshable
     private readonly IActivityRepository _activity;
 
     private readonly IGameRepository _games;
+    private readonly ITagRepository _tags;
+    private readonly ICustomFieldRepository _customFields;
 
-    public ActivityViewModel(IActivityRepository activity, IGameRepository games)
+    public ActivityViewModel(IActivityRepository activity, IGameRepository games, ITagRepository tags, ICustomFieldRepository customFields)
     {
         _activity = activity;
         _games = games;
+        _tags = tags;
+        _customFields = customFields;
     }
 
     public ObservableCollection<ActivityRow> Rows { get; } = new();
@@ -82,6 +86,7 @@ public partial class ActivityViewModel : ObservableObject, IRefreshable
                 {
                     Services.GameSnapshot.Apply(game, row.Entry.BeforeJson);
                     await _games.UpdateAsync(game);
+                    await RestoreSnapshotExtrasAsync(gameId, row.Entry.BeforeJson);
                 }
             }
             else if (row.Entry.Aksi == "add")
@@ -103,6 +108,42 @@ public partial class ActivityViewModel : ObservableObject, IRefreshable
         {
             Services.CrashLog.Write(exception);
             StatusText = Services.Loc.Format("Ui_Activity_UndoFailed", exception.Message);
+        }
+    }
+
+    private async Task RestoreSnapshotExtrasAsync(long gameId, string beforeJson)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(beforeJson);
+        var root = document.RootElement;
+        if (root.TryGetProperty("Tags", out var tagsNode) && tagsNode.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            var tagIds = new List<long>();
+            foreach (var item in tagsNode.EnumerateArray())
+            {
+                var name = item.GetString();
+                if (!string.IsNullOrWhiteSpace(name))
+                {
+                    tagIds.Add(await _tags.EnsureAsync(name));
+                }
+            }
+            await _tags.SetTagsForGameAsync(gameId, tagIds);
+        }
+        if (root.TryGetProperty("Custom", out var customNode) && customNode.ValueKind == System.Text.Json.JsonValueKind.Object)
+        {
+            var values = new Dictionary<long, string?>();
+            foreach (var property in customNode.EnumerateObject())
+            {
+                if (long.TryParse(property.Name, out var fieldId))
+                {
+                    values[fieldId] = property.Value.ValueKind == System.Text.Json.JsonValueKind.Null
+                        ? null
+                        : property.Value.GetString();
+                }
+            }
+            if (values.Count > 0)
+            {
+                await _customFields.SetValuesAsync(gameId, values);
+            }
         }
     }
 

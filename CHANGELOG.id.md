@@ -4,6 +4,19 @@ Semua perubahan penting proyek ini didokumentasikan di sini. Formatnya berdasark
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mengikuti
 [Semantic Versioning](https://semver.org/).
 
+## v4.6.1
+
+Perbaikan penyempurnaan: bantuan shortcut F1 yang andal dan undo edit lengkap termasuk tag dan field kustom.
+
+## Peningkatan
+
+- **Undo edit lengkap.** Snapshot edit kini menyertakan tag dan nilai field kustom, sehingga membatalkan edit dari log aktivitas juga memulihkannya.
+- **Bantuan shortcut andal.** F1 kini membuka daftar shortcut melalui handler tombol jendela yang bekerja apa pun kontrol yang sedang fokus.
+
+## Perbaikan bug
+
+- **Persistensi edit inline.** Perubahan ukuran, rating, dan prioritas kini menangkap nilai sebelumnya sebelum binding memperbarui game, sehingga setiap perubahan inline tersimpan dan tercatat dengan snapshot undo yang benar.
+
 ## v4.6.0
 
 Menuntaskan tiga hal terakhir yang tertunda: widget Dashboard bisa diseret, edit inline nama dan versi, dan undo edit dari log aktivitas.

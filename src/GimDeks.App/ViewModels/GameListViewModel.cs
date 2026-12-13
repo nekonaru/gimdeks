@@ -68,6 +68,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
     private readonly IActivityRepository _activity;
     private readonly Services.AppSettingsService _settings;
     private readonly IDriveLinkRepository _driveLinks;
+    private readonly ICustomFieldRepository _customFields;
     private readonly Services.DriveService _drives;
     private readonly List<Game> _launchQueue = new();
     private Dictionary<long, string> _notesByGame = new();
@@ -135,7 +136,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
     [ObservableProperty]
     private string _statusText = "";
 
-    public GameListViewModel(IGameRepository gameRepository, IStorageRepository storageRepository, ITagRepository tagRepository, Services.SessionTrackerService sessionTracker, IFilterPresetRepository presets, IGameNoteRepository notes, Services.UndoRedoService undo, IActivityRepository activity, Services.AppSettingsService settings, IDriveLinkRepository driveLinks, Services.DriveService drives)
+    public GameListViewModel(IGameRepository gameRepository, IStorageRepository storageRepository, ITagRepository tagRepository, Services.SessionTrackerService sessionTracker, IFilterPresetRepository presets, IGameNoteRepository notes, Services.UndoRedoService undo, IActivityRepository activity, Services.AppSettingsService settings, IDriveLinkRepository driveLinks, Services.DriveService drives, ICustomFieldRepository customFields)
     {
         _gameRepository = gameRepository;
         _storageRepository = storageRepository;
@@ -148,6 +149,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         _settings = settings;
         _driveLinks = driveLinks;
         _drives = drives;
+        _customFields = customFields;
         SearchHistory = new ObservableCollection<string>(_settings.Load().RecentSearches ?? new List<string>());
         _filterDebounce.Tick += OnFilterDebounceTick;
         _sessionTracker.ReminderMinutesProvider = () => _settings.Load().SessionReminderMinutes;
@@ -1206,8 +1208,10 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         }
 
         var original = SelectedRows[0].Game;
-        var existingTags = string.Join(", ",
-            (await _tagRepository.GetTagsForGameAsync(original.Id)).Select(t => t.Nama));
+        var beforeTagObjects = await _tagRepository.GetTagsForGameAsync(original.Id);
+        var existingTags = string.Join(", ", beforeTagObjects.Select(t => t.Nama));
+        var beforeTagNames = beforeTagObjects.Select(t => t.Nama).ToList();
+        var beforeCustom = await _customFields.GetValuesAsync(original.Id);
         var dialog = new Views.GameEditDialog(_allStorages, original, existingTags);
         if (dialog.ShowDialog() != true || dialog.Result is not { } game)
         {
@@ -1218,9 +1222,13 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         game.Id = original.Id;
         game.DibuatPada = original.DibuatPada;
         await _gameRepository.UpdateAsync(game);
-        _ = _activity.AddAsync("edit", game.Id, game.Nama, Services.GameSnapshot.Serialize(before), Services.GameSnapshot.Serialize(game));
         await SaveTagsAsync(game.Id, dialog.ResultTagText);
         await dialog.SaveCustomFieldsAsync(game.Id);
+        var afterTagNames = (await _tagRepository.GetTagsForGameAsync(game.Id)).Select(t => t.Nama).ToList();
+        var afterCustom = await _customFields.GetValuesAsync(game.Id);
+        _ = _activity.AddAsync("edit", game.Id, game.Nama,
+            Services.GameSnapshot.Serialize(before, beforeTagNames, beforeCustom),
+            Services.GameSnapshot.Serialize(game, afterTagNames, afterCustom));
         PushGameUndo(Services.Loc.Get("Ui_Undo_Edit"), before, Clone(game));
         await ReloadAsync();
     }
