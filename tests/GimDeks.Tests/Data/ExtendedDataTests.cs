@@ -24,7 +24,7 @@ public sealed class ExtendedDataTests : IDisposable
 
         using var connection = factory.CreateConnection();
         var version = connection.ExecuteScalar<long>("PRAGMA user_version;");
-        Assert.Equal(10, version);
+        Assert.Equal(11, version);
 
         var tables = connection.Query<string>(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('sesi_main','catatan_game','gambar_game','preset_filter','histori_import','snapshot_kapasitas');").ToList();
@@ -46,6 +46,8 @@ public sealed class ExtendedDataTests : IDisposable
         Assert.Contains("folder_path", storageCols);
         var tagCols = connection.Query<string>("SELECT name FROM pragma_table_info('tag');").ToList();
         Assert.Contains("color", tagCols);
+        var gameCols = connection.Query<string>("SELECT name FROM pragma_table_info('game');").ToList();
+        Assert.Contains("target_minutes", gameCols);
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
     }
 
@@ -133,6 +135,7 @@ public sealed class ExtendedDataTests : IDisposable
             Prioritas = 3,
             FolderPath = @"D:\Games\Extended",
             TotalDetik = 120,
+            TargetMinutes = 90,
         });
 
         var game = await games.GetByIdAsync(id);
@@ -142,6 +145,7 @@ public sealed class ExtendedDataTests : IDisposable
         Assert.Equal(3, game.Prioritas);
         Assert.Equal(@"D:\Games\Extended", game.FolderPath);
         Assert.Equal(120, game.TotalDetik);
+        Assert.Equal(90, game.TargetMinutes);
 
         var sessionId = await sessions.StartAsync(id, "test");
         await sessions.EndAsync(sessionId, 90);

@@ -30,6 +30,19 @@
 
         <ScrollViewer Grid.Row="1" Margin="0,14,0,0" VerticalScrollBarVisibility="Auto">
             <StackPanel>
+                <TextBlock Text="{DynamicResource Ui_Detail_CustomValues}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <ItemsControl ItemsSource="{Binding CustomValues}" Margin="0,0,0,14">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:CustomValueRow}">
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="160" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Nama}" Opacity="0.7" />
+                                <TextBlock Grid.Column="1" Text="{Binding Nilai}" TextWrapping="Wrap" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
                 <TextBlock Text="{DynamicResource Ui_Detail_Profiles}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
                 <ItemsControl ItemsSource="{Binding Profiles}" Margin="0,0,0,12">
                     <ItemsControl.ItemTemplate>

@@ -125,6 +125,41 @@ public partial class DuplicatesViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
+    private void SetKeeper(DuplicateMember? member)
+    {
+        if (member is null)
+        {
+            return;
+        }
+        var index = -1;
+        for (var i = 0; i < Groups.Count; i++)
+        {
+            if (Groups[i].Members.Contains(member))
+            {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0)
+        {
+            return;
+        }
+        var group = Groups[index];
+        var members = group.Members
+            .OrderByDescending(m => m.Game.Id == member.Game.Id)
+            .ThenBy(m => m.Game.Id)
+            .Select((m, position) => new DuplicateMember
+            {
+                Game = m.Game,
+                StorageName = m.StorageName,
+                IsKeeper = position == 0,
+            })
+            .ToList();
+        Groups[index] = new DuplicateGroup { Key = group.Key, Members = members };
+        StatusText = Services.Loc.Format("Ui_Duplicate_KeeperSet", member.Game.Nama);
+    }
+
+    [RelayCommand]
     private async Task MergeGroupAsync(DuplicateGroup? group)
     {
         if (group is null || group.Members.Count < 2)

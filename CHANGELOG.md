@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## v4.5.0
+
+Visible tag colors, choosable duplicate keepers, custom values in the detail window, per-game weekly targets, and single-click tray restore.
+
+## New features
+
+- **Colored tag chips.** Tags appear as colored chips in the game grid using the color chosen in Settings, with readable text contrast.
+- **Choose the keeper.** Any duplicate member can be marked as the keeper before merging or deleting the group others.
+- **Custom values in detail.** Defined custom fields and their values for the game are listed in the detail window.
+- **Per-game weekly target.** Each game can carry its own weekly minute target, shown against this week's play time in the detail window.
+- **Tray single click.** Clicking the tray icon once restores the main window.
+
+## Improvements
+
+- **Schema version 11.** Adds the per-game weekly target with the existing automatic upgrade backup.
+
 ## v4.4.1
 
 Polish pass: complete search highlighting, weekly goal progress, safer launching, typed custom fields, chart export, and backup verification.

@@ -269,7 +269,28 @@
                 <DataGridTextColumn Header="{DynamicResource Ui_Col_Status}" Binding="{Binding StatusText}" Width="115" />
                 <DataGridTextColumn Header="{DynamicResource Ui_Col_Played}" Binding="{Binding PlayText}" Width="90" />
                 <DataGridTextColumn Header="{DynamicResource Ui_Col_Storage}" Binding="{Binding StorageName}" Width="120" />
-                <DataGridTextColumn Header="{DynamicResource Ui_Col_Tag}" Binding="{Binding TagsText}" Width="110" />
+                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Tag}" Width="170">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ItemsControl ItemsSource="{Binding Tags}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="6" Padding="6,1" Margin="0,1,4,1"
+                                                Background="{Binding Color, Converter={StaticResource HexToBrushConverter}}">
+                                            <TextBlock Text="{Binding Nama}" FontSize="10"
+                                                       Foreground="{Binding Color, Converter={StaticResource HexToBrushConverter}, ConverterParameter=fg}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
 

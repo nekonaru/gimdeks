@@ -19,6 +19,7 @@ public sealed class GameRow
     public required Game Game { get; init; }
     public required string StorageName { get; init; }
     public string TagsText { get; init; } = "";
+    public IReadOnlyList<Tag> Tags { get; init; } = Array.Empty<Tag>();
     public string UkuranText => $"{Game.UkuranGb.ToString("N1", IdId)} GB";
     public string StatusText => Services.Loc.Get(Game.Status switch
     {
@@ -85,6 +86,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
     private List<Game> _allGames = new();
     private List<Storage> _allStorages = new();
     private Dictionary<long, string> _tagsByGame = new();
+    private Dictionary<long, IReadOnlyList<Tag>> _tagListsByGame = new();
 
     [ObservableProperty]
     private string _searchText = "";
@@ -253,10 +255,12 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         _allGames = await gamesTask;
         _allStorages = await storagesTask;
         var gameIds = _allGames.Select(g => g.Id).ToList();
-        var tagsTask = Task.Run(async () => await MapTagsByGameAsync(gameIds));
+        var tagsTask = Task.Run(async () => await _tagRepository.GetTagsForGamesAsync(gameIds));
         var notesTask = Task.Run(async () => await _notes.GetAllTextByGameAsync());
         await Task.WhenAll(tagsTask, notesTask);
-        _tagsByGame = await tagsTask;
+        var tagMap = await tagsTask;
+        _tagListsByGame = tagMap.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<Tag>)kv.Value);
+        _tagsByGame = tagMap.ToDictionary(kv => kv.Key, kv => string.Join(", ", kv.Value.Select(t => t.Nama)));
         _notesByGame = await notesTask;
 
         StorageOptions.Add(FilterOption.All);
@@ -341,11 +345,6 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         StatusText = Services.Loc.Format("Ui_GameList_Picked", row.Game.Nama);
     }
 
-    private async Task<Dictionary<long, string>> MapTagsByGameAsync(IReadOnlyList<long> gameIds)
-    {
-        var tags = await _tagRepository.GetTagsForGamesAsync(gameIds);
-        return tags.ToDictionary(kv => kv.Key, kv => string.Join(", ", kv.Value.Select(t => t.Nama)));
-    }
 
     partial void OnSearchTextChanged(string value)
     {
@@ -588,6 +587,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
                 Game = g,
                 StorageName = g.StorageId is { } id && storageById.TryGetValue(id, out var name) ? name : Services.Loc.Get("Ui_NoStorage"),
                 TagsText = _tagsByGame.TryGetValue(g.Id, out var tagText) ? tagText : "",
+                Tags = _tagListsByGame.TryGetValue(g.Id, out var tagList) ? tagList : Array.Empty<Tag>(),
             })
             .ToList();
 
@@ -821,6 +821,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         Prioritas = game.Prioritas,
         FolderPath = game.FolderPath,
         TotalDetik = game.TotalDetik,
+        TargetMinutes = game.TargetMinutes,
         SelesaiMain = game.SelesaiMain,
     };
 
@@ -1059,7 +1060,8 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
             app.GetRequiredService<Services.SessionTrackerService>(),
             app.GetRequiredService<ILaunchProfileRepository>(),
             app.GetRequiredService<ISaveGameRepository>(),
-            app.GetRequiredService<IModRepository>());
+            app.GetRequiredService<IModRepository>(),
+            app.GetRequiredService<ICustomFieldRepository>());
         new Views.GameDetailWindow(vm) { Owner = System.Windows.Application.Current.MainWindow }.Show();
     }
 

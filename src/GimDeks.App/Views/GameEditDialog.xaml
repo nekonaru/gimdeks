@@ -110,6 +110,9 @@
         <TextBlock Text="{DynamicResource Ui_GameDialog_Folder}" Style="{StaticResource MaterialDesignBody2TextBlock}" Opacity="0.8" />
         <TextBox x:Name="FolderTextBox" materialDesign:HintAssist.Hint="{DynamicResource Ui_GameDialog_FolderHint}" Margin="0,4,0,12" />
 
+        <TextBlock Text="{DynamicResource Ui_GameDialog_TargetMinutes}" Style="{StaticResource MaterialDesignBody2TextBlock}" Opacity="0.8" />
+        <TextBox x:Name="TargetMinutesTextBox" materialDesign:HintAssist.Hint="0" Margin="0,4,0,12" />
+
         <StackPanel x:Name="CustomFieldsPanel" Margin="0,0,0,12" />
 
         <Grid>

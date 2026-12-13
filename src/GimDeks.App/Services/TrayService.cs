@@ -37,7 +37,13 @@ public sealed class TrayService : IDisposable
             Text = "GimDeks",
             Visible = true,
         };
-        _icon.DoubleClick += (_, _) => RestoreRequested?.Invoke();
+        _icon.MouseClick += (_, e) =>
+        {
+            if (e.Button == WinForms.MouseButtons.Left)
+            {
+                RestoreRequested?.Invoke();
+            }
+        };
         RefreshTexts();
     }
 
