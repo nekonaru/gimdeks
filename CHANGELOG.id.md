@@ -4,6 +4,21 @@ Semua perubahan penting proyek ini didokumentasikan di sini. Formatnya berdasark
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mengikuti
 [Semantic Versioning](https://semver.org/).
 
+## v4.6.0
+
+Menuntaskan tiga hal terakhir yang tertunda: widget Dashboard bisa diseret, edit inline nama dan versi, dan undo edit dari log aktivitas.
+
+## Fitur baru
+
+- **Widget Dashboard bisa diseret.** Seret judul kartu Journey, Grafik, dan Target Mingguan untuk mengatur ulang urutannya. Urutan tersimpan dan dipulihkan setiap aplikasi dibuka.
+- **Edit inline nama dan versi.** Klik dua kali atau tekan F2 pada sel Nama atau Versi untuk mengubahnya langsung. Nama kosong ditolak dan edit dibatalkan.
+- **Undo edit dari log.** Operasi edit mencatat snapshot sebelum dan sesudah. Tombol Urungkan pada entri edit memulihkan nilai sebelumnya setelah konfirmasi.
+
+## Peningkatan
+
+- **Skema versi 12.** Menambah kolom snapshot sebelum dan sesudah pada log aktivitas dengan backup upgrade otomatis yang sudah ada.
+- **Perintah template lebih aman.** Perintah yang terikat template kini menerima parameter tipe apa pun, sehingga pembuatan grid tidak lagi bisa melempar error saat template dibuat.
+
 ## v4.5.0
 
 Warna tag yang terlihat, keeper duplikat bisa dipilih, nilai kustom di detail, target mingguan per game, dan tray sekali klik.

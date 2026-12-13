@@ -144,8 +144,9 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private async Task RenameTagAsync(TagManagerRow? row)
+    private async Task RenameTagAsync(object? parameter)
     {
+        if (parameter is not TagManagerRow row) return;
         if (row is null || string.IsNullOrWhiteSpace(row.EditName))
         {
             return;
@@ -163,8 +164,9 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private async Task MergeTagAsync(TagManagerRow? row)
+    private async Task MergeTagAsync(object? parameter)
     {
+        if (parameter is not TagManagerRow row) return;
         if (row is null || Tags.Count < 2)
         {
             return;
@@ -192,8 +194,9 @@ public partial class SettingsViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private async Task DeleteFieldAsync(CustomField? field)
+    private async Task DeleteFieldAsync(object? parameter)
     {
+        if (parameter is not CustomField field) return;
         if (field is null)
         {
             return;

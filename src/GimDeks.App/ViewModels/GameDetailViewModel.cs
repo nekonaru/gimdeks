@@ -221,8 +221,9 @@ public partial class GameDetailViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DeleteNoteAsync(NoteView? note)
+    private async Task DeleteNoteAsync(object? parameter)
     {
+        if (parameter is not NoteView note) return;
         if (note is null)
         {
             return;
@@ -253,8 +254,9 @@ public partial class GameDetailViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DeleteSaveAsync(SaveRow? row)
+    private async Task DeleteSaveAsync(object? parameter)
     {
+        if (parameter is not SaveRow row) return;
         if (row is null) return;
         await _saves.DeleteAsync(row.Entry.Id);
         await LoadAsync();
@@ -274,24 +276,27 @@ public partial class GameDetailViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task ToggleModAsync(ModRow? row)
+    private async Task ToggleModAsync(object? parameter)
     {
+        if (parameter is not ModRow row) return;
         if (row is null) return;
         await _mods.SetActiveAsync(row.Entry.Id, !row.Entry.Aktif);
         await LoadAsync();
     }
 
     [RelayCommand]
-    private async Task DeleteModAsync(ModRow? row)
+    private async Task DeleteModAsync(object? parameter)
     {
+        if (parameter is not ModRow row) return;
         if (row is null) return;
         await _mods.DeleteAsync(row.Entry.Id);
         await LoadAsync();
     }
 
     [RelayCommand]
-    private void DryRun(LaunchProfileRow? row)
+    private void DryRun(object? parameter)
     {
+        if (parameter is not LaunchProfileRow row) return;
         if (row is null)
         {
             return;
@@ -322,8 +327,9 @@ public partial class GameDetailViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DeleteProfileAsync(LaunchProfileRow? row)
+    private async Task DeleteProfileAsync(object? parameter)
     {
+        if (parameter is not LaunchProfileRow row) return;
         if (row is null)
         {
             return;
@@ -333,8 +339,9 @@ public partial class GameDetailViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task LaunchProfileAsync(LaunchProfileRow? row)
+    private async Task LaunchProfileAsync(object? parameter)
     {
+        if (parameter is not LaunchProfileRow row) return;
         if (row is null)
         {
             return;
@@ -398,8 +405,9 @@ public partial class GameDetailViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DeleteImageAsync(ImageItem? item)
+    private async Task DeleteImageAsync(object? parameter)
     {
+        if (parameter is not ImageItem item) return;
         if (item is null)
         {
             return;

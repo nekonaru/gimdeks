@@ -678,4 +678,9 @@ Data yang dikirim ke internet hanya judul game. Lanjutkan?</sys:String>
   <sys:String x:Key="Ui_Detail_CustomValues">Field kustom</sys:String>
   <sys:String x:Key="Ui_Duplicate_SetKeeper">Pertahankan ini</sys:String>
   <sys:String x:Key="Ui_Duplicate_KeeperSet">{0} kini dipertahankan.</sys:String>
+  <sys:String x:Key="Ui_Dashboard_DragHint">Seret untuk mengatur ulang</sys:String>
+  <sys:String x:Key="Ui_Activity_UndoEditConfirm">Pulihkan nilai sebelumnya dari {0}?</sys:String>
+  <sys:String x:Key="Ui_Inline_NameBox">Nama game</sys:String>
+  <sys:String x:Key="Ui_Inline_VersionBox">Versi game</sys:String>
+  <sys:String x:Key="Ui_Inline_SaveFailed">Edit gagal disimpan.</sys:String>
 </ResourceDictionary>

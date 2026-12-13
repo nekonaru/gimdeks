@@ -748,8 +748,9 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private async Task ApplyPresetAsync(FilterPreset? preset)
+    private async Task ApplyPresetAsync(object? parameter)
     {
+        if (parameter is not FilterPreset preset) return;
         if (preset is null)
         {
             return;
@@ -881,41 +882,77 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         await ReloadAsync();
     }
 
-    public async Task SaveInlineSizeAsync(GameRow row, double value)
+    public async Task SaveInlineSizeAsync(GameRow row, double value, double oldValue)
     {
-        if (Math.Abs(row.Game.UkuranGb - value) < 0.0001)
+        if (Math.Abs(value - oldValue) < 0.0001)
         {
             return;
         }
+        var beforeGame = Clone(row.Game);
+        beforeGame.UkuranGb = oldValue;
+        var before = Services.GameSnapshot.Serialize(beforeGame);
         row.Game.UkuranGb = value;
-        await PersistInlineAsync(row);
+        await PersistInlineAsync(row, before);
     }
 
-    public async Task SaveInlineRatingAsync(GameRow row, int value)
+    public async Task SaveInlineRatingAsync(GameRow row, int value, int oldValue)
     {
-        if (row.Game.Rating == value)
+        if (value == oldValue)
         {
             return;
         }
+        var beforeGame = Clone(row.Game);
+        beforeGame.Rating = oldValue;
+        var before = Services.GameSnapshot.Serialize(beforeGame);
         row.Game.Rating = value;
-        await PersistInlineAsync(row);
+        await PersistInlineAsync(row, before);
     }
 
-    public async Task SaveInlinePriorityAsync(GameRow row, int value)
+    public async Task SaveInlinePriorityAsync(GameRow row, int value, int oldValue)
     {
-        if (row.Game.Prioritas == value)
+        if (value == oldValue)
         {
             return;
         }
+        var beforeGame = Clone(row.Game);
+        beforeGame.Prioritas = oldValue;
+        var before = Services.GameSnapshot.Serialize(beforeGame);
         row.Game.Prioritas = value;
-        await PersistInlineAsync(row);
+        await PersistInlineAsync(row, before);
     }
 
-    private async Task PersistInlineAsync(GameRow row)
+    public async Task PersistInlineAsync(GameRow row, string? beforeJson = null)
     {
         await _gameRepository.UpdateAsync(row.Game);
-        _ = _activity.AddAsync("edit", row.Game.Id, row.Game.Nama);
+        _ = _activity.AddAsync("edit", row.Game.Id, row.Game.Nama, beforeJson,
+            beforeJson is null ? null : Services.GameSnapshot.Serialize(row.Game));
         StatusText = Services.Loc.Get("Ui_Inline_Saved");
+    }
+
+    public async Task SaveInlineNameAsync(GameRow row, string value, string? oldName)
+    {
+        if (value == oldName)
+        {
+            return;
+        }
+        var beforeGame = Clone(row.Game);
+        beforeGame.Nama = oldName ?? beforeGame.Nama;
+        var before = Services.GameSnapshot.Serialize(beforeGame);
+        row.Game.Nama = value;
+        await PersistInlineAsync(row, before);
+    }
+
+    public async Task SaveInlineVersionAsync(GameRow row, string? value, string? oldVersion)
+    {
+        if (value == oldVersion)
+        {
+            return;
+        }
+        var beforeGame = Clone(row.Game);
+        beforeGame.Versi = oldVersion;
+        var before = Services.GameSnapshot.Serialize(beforeGame);
+        row.Game.Versi = value;
+        await PersistInlineAsync(row, before);
     }
 
     public async Task SaveFavoritAsync(GameRow row)
@@ -1030,8 +1067,9 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private void OpenGame(GameRow? row)
+    private void OpenGame(object? parameter)
     {
+        if (parameter is not GameRow row) return;
         if (row is null)
         {
             return;
@@ -1180,7 +1218,7 @@ public partial class GameListViewModel : ObservableObject, IRefreshable
         game.Id = original.Id;
         game.DibuatPada = original.DibuatPada;
         await _gameRepository.UpdateAsync(game);
-        _ = _activity.AddAsync("edit", game.Id, game.Nama);
+        _ = _activity.AddAsync("edit", game.Id, game.Nama, Services.GameSnapshot.Serialize(before), Services.GameSnapshot.Serialize(game));
         await SaveTagsAsync(game.Id, dialog.ResultTagText);
         await dialog.SaveCustomFieldsAsync(game.Id);
         PushGameUndo(Services.Loc.Get("Ui_Undo_Edit"), before, Clone(game));

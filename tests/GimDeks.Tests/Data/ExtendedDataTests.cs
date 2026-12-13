@@ -24,7 +24,7 @@ public sealed class ExtendedDataTests : IDisposable
 
         using var connection = factory.CreateConnection();
         var version = connection.ExecuteScalar<long>("PRAGMA user_version;");
-        Assert.Equal(11, version);
+        Assert.Equal(12, version);
 
         var tables = connection.Query<string>(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('sesi_main','catatan_game','gambar_game','preset_filter','histori_import','snapshot_kapasitas');").ToList();
@@ -48,6 +48,9 @@ public sealed class ExtendedDataTests : IDisposable
         Assert.Contains("color", tagCols);
         var gameCols = connection.Query<string>("SELECT name FROM pragma_table_info('game');").ToList();
         Assert.Contains("target_minutes", gameCols);
+        var activityCols = connection.Query<string>("SELECT name FROM pragma_table_info('aktivitas');").ToList();
+        Assert.Contains("before_json", activityCols);
+        Assert.Contains("after_json", activityCols);
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
     }
 

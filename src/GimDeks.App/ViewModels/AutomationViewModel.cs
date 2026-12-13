@@ -62,16 +62,18 @@ public partial class AutomationViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private async Task DeleteAsync(AutomationRow? row)
+    private async Task DeleteAsync(object? parameter)
     {
+        if (parameter is not AutomationRow row) return;
         if (row is null) return;
         await _rules.DeleteAsync(row.Rule.Id);
         await LoadAsync();
     }
 
     [RelayCommand]
-    private async Task ToggleAsync(AutomationRow? row)
+    private async Task ToggleAsync(object? parameter)
     {
+        if (parameter is not AutomationRow row) return;
         if (row is null) return;
         await _rules.SetActiveAsync(row.Rule.Id, !row.Rule.Aktif);
         await LoadAsync();

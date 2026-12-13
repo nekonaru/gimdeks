@@ -152,7 +152,7 @@
                   PreviewDragOver="DataGrid_OnPreviewDragOver"
                   PreviewDrop="DataGrid_OnDrop"
                   AutoGenerateColumns="False"
-                  IsReadOnly="True"
+                  IsReadOnly="False"
                   SelectionMode="Extended"
                   SelectionUnit="FullRow"
                   VirtualizingPanel.IsVirtualizing="True"
@@ -167,7 +167,9 @@
                   HeadersVisibility="Column"
                   SelectionChanged="DataGrid_OnSelectionChanged"
                   KeyDown="GamesGrid_OnKeyDown"
-                  MouseDoubleClick="DataGrid_OnMouseDoubleClick">
+                  MouseDoubleClick="DataGrid_OnMouseDoubleClick"
+                  PreparingCellForEdit="GamesGrid_OnPreparingCellForEdit"
+                  CellEditEnding="GamesGrid_OnCellEditEnding">
             <DataGrid.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="{DynamicResource Ui_Button_Launch}"
@@ -199,7 +201,7 @@
             </DataGrid.ContextMenu>
             <DataGrid.Columns>
                 <DataGridCheckBoxColumn Header="{DynamicResource Ui_Col_Selesai}" Binding="{Binding Game.SelesaiMain}" IsReadOnly="True" Width="55" />
-                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Favorite}" Width="50">
+                <DataGridTemplateColumn IsReadOnly="True" Header="{DynamicResource Ui_Col_Favorite}" Width="50">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <CheckBox IsChecked="{Binding Game.Favorit, UpdateSourceTrigger=PropertyChanged}"
@@ -209,7 +211,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Rating}" Width="100">
+                <DataGridTemplateColumn IsReadOnly="True" Header="{DynamicResource Ui_Col_Rating}" Width="100">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal">
@@ -221,16 +223,16 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Priority}" Width="60">
+                <DataGridTemplateColumn IsReadOnly="True" Header="{DynamicResource Ui_Col_Priority}" Width="60">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <TextBox Text="{Binding Game.Prioritas}" LostFocus="PriorityTextBox_OnLostFocus"
+                            <TextBox Text="{Binding Game.Prioritas}" GotFocus="PriorityTextBox_OnGotFocus" LostFocus="PriorityTextBox_OnLostFocus"
                                      BorderThickness="0" Background="Transparent" Padding="4,2" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="{DynamicResource Ui_Col_Time}" Binding="{Binding TimeText}" Width="80" />
-                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Cover}" Width="80">
+                <DataGridTextColumn IsReadOnly="True" Header="{DynamicResource Ui_Col_Time}" Binding="{Binding TimeText}" Width="80" />
+                <DataGridTemplateColumn IsReadOnly="True" Header="{DynamicResource Ui_Col_Cover}" Width="80">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Image Source="{Binding Game.Id, Converter={StaticResource GameIdToCoverConverter}}"
@@ -238,7 +240,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Name}" Width="*" MinWidth="170" SortMemberPath="Game.Nama">
+                <DataGridTemplateColumn x:Name="NameColumn" Header="{DynamicResource Ui_Col_Name}" Width="*" MinWidth="170" SortMemberPath="Game.Nama">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <views:HighlightTextBlock SourceText="{Binding Game.Nama}"
@@ -247,8 +249,14 @@
                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Game.Nama}" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
+                    <DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Game.Nama, Mode=TwoWay}" Margin="2" VerticalAlignment="Center"
+                                     AutomationProperties.Name="{DynamicResource Ui_Inline_NameBox}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellEditingTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Version}" Width="70" SortMemberPath="Game.Versi">
+                <DataGridTemplateColumn x:Name="VersionColumn" Header="{DynamicResource Ui_Col_Version}" Width="70" SortMemberPath="Game.Versi">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <views:HighlightTextBlock SourceText="{Binding Game.Versi}"
@@ -257,19 +265,25 @@
                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Game.Versi}" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
+                    <DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Game.Versi, Mode=TwoWay}" Margin="2" VerticalAlignment="Center"
+                                     AutomationProperties.Name="{DynamicResource Ui_Inline_VersionBox}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellEditingTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Size}" Width="110">
+                <DataGridTemplateColumn IsReadOnly="True" Header="{DynamicResource Ui_Col_Size}" Width="110">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <TextBox Text="{Binding Game.UkuranGb, StringFormat=N1}" LostFocus="SizeTextBox_OnLostFocus"
+                            <TextBox Text="{Binding Game.UkuranGb, StringFormat=N1}" GotFocus="SizeTextBox_OnGotFocus" LostFocus="SizeTextBox_OnLostFocus"
                                      BorderThickness="0" Background="Transparent" Padding="4,2" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="{DynamicResource Ui_Col_Status}" Binding="{Binding StatusText}" Width="115" />
-                <DataGridTextColumn Header="{DynamicResource Ui_Col_Played}" Binding="{Binding PlayText}" Width="90" />
-                <DataGridTextColumn Header="{DynamicResource Ui_Col_Storage}" Binding="{Binding StorageName}" Width="120" />
-                <DataGridTemplateColumn Header="{DynamicResource Ui_Col_Tag}" Width="170">
+                <DataGridTextColumn IsReadOnly="True" Header="{DynamicResource Ui_Col_Status}" Binding="{Binding StatusText}" Width="115" />
+                <DataGridTextColumn IsReadOnly="True" Header="{DynamicResource Ui_Col_Played}" Binding="{Binding PlayText}" Width="90" />
+                <DataGridTextColumn IsReadOnly="True" Header="{DynamicResource Ui_Col_Storage}" Binding="{Binding StorageName}" Width="120" />
+                <DataGridTemplateColumn IsReadOnly="True" Header="{DynamicResource Ui_Col_Tag}" Width="170">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <ItemsControl ItemsSource="{Binding Tags}">

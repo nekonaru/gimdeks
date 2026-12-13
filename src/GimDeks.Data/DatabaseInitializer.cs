@@ -251,6 +251,12 @@ public sealed class DatabaseInitializer
         """
         ALTER TABLE game ADD COLUMN target_minutes INTEGER NOT NULL DEFAULT 0;
         """,
+
+        // 12: activity before/after snapshots for edit undo
+        """
+        ALTER TABLE aktivitas ADD COLUMN before_json TEXT;
+        ALTER TABLE aktivitas ADD COLUMN after_json TEXT;
+        """,
     };
 
     private readonly SqliteConnectionFactory _factory;

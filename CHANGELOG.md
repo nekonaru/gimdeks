@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## v4.6.0
+
+Finish the last three deferred items: draggable dashboard widgets, inline name and version editing, and undo for edits from the activity log.
+
+## New features
+
+- **Draggable dashboard widgets.** Drag the Journey, Chart, and Weekly Goal card titles to reorder them. The order is saved and restored on every launch.
+- **Inline name and version editing.** Double-click or press F2 on the Name or Version cell to edit it in place. Empty names are rejected and the edit is cancelled.
+- **Undo edits from the log.** Edit operations record before and after snapshots. The Undo button on an edit entry restores the previous values after confirmation.
+
+## Improvements
+
+- **Schema version 12.** Adds before and after snapshot columns to the activity log with the existing automatic upgrade backup.
+- **Safer template commands.** Template-bound commands now accept any parameter type, so grid generation can no longer throw while templates are being created.
+
 ## v4.5.0
 
 Visible tag colors, choosable duplicate keepers, custom values in the detail window, per-game weekly targets, and single-click tray restore.

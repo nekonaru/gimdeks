@@ -244,8 +244,9 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private async Task IgnoreAsync(HealthIssue? issue)
+    private async Task IgnoreAsync(object? parameter)
     {
+        if (parameter is not HealthIssue issue) return;
         if (issue is null)
         {
             return;
@@ -255,8 +256,9 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private async Task FixAsync(HealthIssue? issue)
+    private async Task FixAsync(object? parameter)
     {
+        if (parameter is not HealthIssue issue) return;
         if (issue is null)
         {
             return;
@@ -327,8 +329,9 @@ public partial class HealthViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private void OpenIssue(HealthIssue? issue)
+    private void OpenIssue(object? parameter)
     {
+        if (parameter is not HealthIssue issue) return;
         if (issue is not null)
         {
             OpenIssueRequested?.Invoke(issue);
