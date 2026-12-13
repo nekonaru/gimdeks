@@ -52,8 +52,9 @@ public partial class ActivityViewModel : ObservableObject, IRefreshable
     partial void OnActionFilterChanged(string value) => _ = LoadAsync();
 
     [RelayCommand]
-    private async Task UndoEntryAsync(ActivityRow? row)
+    private async Task UndoEntryAsync(object? parameter)
     {
+        if (parameter is not ActivityRow row) return;
         if (row is null || row.Entry.GameId is not { } gameId)
         {
             StatusText = Services.Loc.Get("Ui_Activity_UndoUnsupported");
@@ -67,6 +68,19 @@ public partial class ActivityViewModel : ObservableObject, IRefreshable
                 if (game is not null)
                 {
                     game.Favorit = row.Entry.Detail != "1";
+                    await _games.UpdateAsync(game);
+                }
+            }
+            else if (row.Entry.Aksi == "edit" && !string.IsNullOrWhiteSpace(row.Entry.BeforeJson))
+            {
+                if (!Services.DialogService.Confirm(Services.Loc.Get("Ui_Activity_UndoTitle"), Services.Loc.Format("Ui_Activity_UndoEditConfirm", row.Entry.Detail)))
+                {
+                    return;
+                }
+                var game = await _games.GetByIdAsync(gameId);
+                if (game is not null)
+                {
+                    Services.GameSnapshot.Apply(game, row.Entry.BeforeJson);
                     await _games.UpdateAsync(game);
                 }
             }

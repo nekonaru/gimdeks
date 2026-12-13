@@ -10,6 +10,11 @@ namespace GimDeks.App.Views;
 public partial class GameListPage : UserControl
 {
     private bool _syncingSelection;
+    private string? _editOldName;
+    private string? _editOldVersion;
+    private GameRow? _editingRow;
+    private double _inlineOldSize;
+    private int _inlineOldPriority;
 
     public GameListPage()
     {
@@ -72,6 +77,14 @@ public partial class GameListPage : UserControl
         }
     }
 
+    private void SizeTextBox_OnGotFocus(object sender, RoutedEventArgs e)
+    {
+        if (sender is TextBox box && box.DataContext is GameRow row)
+        {
+            _inlineOldSize = row.Game.UkuranGb;
+        }
+    }
+
     private void SizeTextBox_OnLostFocus(object sender, RoutedEventArgs e)
     {
         if (sender is TextBox box && box.DataContext is GameRow row && DataContext is GameListViewModel vm)
@@ -79,7 +92,7 @@ public partial class GameListPage : UserControl
             var value = GimDeks.Core.Rules.NumberParser.ParseGb(box.Text);
             if (value is { } size && size >= 0)
             {
-                _ = vm.SaveInlineSizeAsync(row, size);
+                _ = vm.SaveInlineSizeAsync(row, size, _inlineOldSize);
             }
             else
             {
@@ -93,7 +106,16 @@ public partial class GameListPage : UserControl
         if (sender is ComboBox combo && combo.DataContext is GameRow row
             && DataContext is GameListViewModel vm && combo.SelectedItem is int rating)
         {
-            _ = vm.SaveInlineRatingAsync(row, rating);
+            var oldRating = e.RemovedItems.Count > 0 && e.RemovedItems[0] is int removed ? removed : row.Game.Rating;
+            _ = vm.SaveInlineRatingAsync(row, rating, oldRating);
+        }
+    }
+
+    private void PriorityTextBox_OnGotFocus(object sender, RoutedEventArgs e)
+    {
+        if (sender is TextBox box && box.DataContext is GameRow row)
+        {
+            _inlineOldPriority = row.Game.Prioritas;
         }
     }
 
@@ -105,7 +127,7 @@ public partial class GameListPage : UserControl
         }
         if (int.TryParse(box.Text, out var priority) && priority >= 0)
         {
-            _ = vm.SaveInlinePriorityAsync(row, priority);
+            _ = vm.SaveInlinePriorityAsync(row, priority, _inlineOldPriority);
         }
         else
         {
@@ -221,7 +243,7 @@ public partial class GameListPage : UserControl
         var element = e.OriginalSource as DependencyObject;
         while (element is not null && element is not DataGridRow)
         {
-            element = VisualTreeHelper.GetParent(element);
+            element = SafeParent(element);
         }
 
         return element as DataGridRow;
@@ -242,8 +264,123 @@ public partial class GameListPage : UserControl
         return files.FirstOrDefault(Services.CoverFileService.IsCoverImage);
     }
 
+
+    public void GamesGrid_OnPreparingCellForEdit(object sender, DataGridPreparingCellForEditEventArgs e)
+    {
+        if (e.Row.Item is GameRow row)
+        {
+            _editingRow = row;
+            _editOldName = row.Game.Nama;
+            _editOldVersion = row.Game.Versi;
+        }
+    }
+
+    public async void GamesGrid_OnCellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
+    {
+        if (e.Row.Item is not GameRow row || DataContext is not GameListViewModel vm)
+        {
+            return;
+        }
+        var box = FindTextBox(e.EditingElement);
+        if (box is null)
+        {
+            return;
+        }
+        try
+        {
+        if (e.Column == NameColumn)
+        {
+            var value = box.Text.Trim();
+            if (value.Length == 0)
+            {
+                e.Cancel = true;
+                row.Game.Nama = _editOldName ?? row.Game.Nama;
+                await vm.RefreshAsync();
+                return;
+            }
+            await vm.SaveInlineNameAsync(row, value, _editOldName);
+        }
+        else if (e.Column == VersionColumn)
+        {
+            var value = box.Text.Trim();
+            var normalized = value.Length == 0 ? null : value;
+            await vm.SaveInlineVersionAsync(row, normalized, _editOldVersion);
+        }
+        _editingRow = null;
+        }
+        catch (Exception exception)
+        {
+            Services.CrashLog.Write(exception);
+            vm.StatusText = Services.Loc.Get("Ui_Inline_SaveFailed");
+        }
+    }
+
+
+    private static TextBox? FindTextBox(DependencyObject? root)
+    {
+        if (root is TextBox direct)
+        {
+            return direct;
+        }
+        if (root is null)
+        {
+            return null;
+        }
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is TextBox found)
+            {
+                return found;
+            }
+            var nested = FindTextBox(child);
+            if (nested is not null)
+            {
+                return nested;
+            }
+        }
+        return null;
+    }
+
+    private bool IsInlineEditSource(DependencyObject? source)
+    {
+        var current = source;
+        while (current is not null)
+        {
+            if (current is DataGridCell cell)
+            {
+                return cell.Column == NameColumn || cell.Column == VersionColumn;
+            }
+            current = SafeParent(current);
+        }
+        return false;
+    }
+
+    private static DependencyObject? SafeParent(DependencyObject? element)
+    {
+        if (element is null)
+        {
+            return null;
+        }
+        try
+        {
+            return element is Visual or System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(element)
+                : LogicalTreeHelper.GetParent(element);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public void DataGrid_OnMouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
+        if (IsInlineEditSource(e.OriginalSource as DependencyObject))
+        {
+            return;
+        }
         if (DataContext is not GameListViewModel viewModel)
         {
             return;

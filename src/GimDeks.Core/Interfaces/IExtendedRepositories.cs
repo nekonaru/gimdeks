@@ -7,7 +7,7 @@ public sealed record GameNote(long Id, long GameId, string Isi, string DibuatPad
 public sealed record GameImage(long Id, long GameId, string NamaFile, int Urutan);
 public sealed record FilterPreset(long Id, string Nama, string DefinisiJson);
 public sealed record ImportHistory(long Id, string Path, string Mode, string HasilJson, string Waktu);
-public sealed record ActivityEntry(long Id, string Waktu, string Aksi, long? GameId, string Detail);
+public sealed record ActivityEntry(long Id, string Waktu, string Aksi, long? GameId, string Detail, string? BeforeJson = null, string? AfterJson = null);
 public sealed record LaunchProfile(long Id, long GameId, string Nama, string PathExe, string? Argumen, int Urutan);
 public sealed record CustomField(long Id, string Nama, string Tipe, int Urutan);
 public sealed record CustomValue(long GameId, long FieldId, string? Nilai);
@@ -89,7 +89,7 @@ public interface IModRepository
 public interface IActivityRepository
 {
     Task<IReadOnlyList<ActivityEntry>> GetRecentAsync(int count, CancellationToken ct = default);
-    Task<long> AddAsync(string aksi, long? gameId, string detail, CancellationToken ct = default);
+    Task<long> AddAsync(string aksi, long? gameId, string detail, string? beforeJson = null, string? afterJson = null, CancellationToken ct = default);
 }
 
 public interface ILaunchProfileRepository

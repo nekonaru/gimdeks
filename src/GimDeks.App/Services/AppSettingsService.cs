@@ -26,6 +26,7 @@ public sealed class AppSettings
     public bool ShowChartCard { get; set; } = true;
     public List<string> RecentSearches { get; set; } = new();
     public int SessionReminderMinutes { get; set; }
+    public string DashboardWidgetOrder { get; set; } = "";
 }
 
 /// <summary>

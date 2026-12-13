@@ -678,4 +678,9 @@ Only the game title is sent to the internet. Continue?</sys:String>
   <sys:String x:Key="Ui_Detail_CustomValues">Custom fields</sys:String>
   <sys:String x:Key="Ui_Duplicate_SetKeeper">Keep this</sys:String>
   <sys:String x:Key="Ui_Duplicate_KeeperSet">{0} is now the keeper.</sys:String>
+  <sys:String x:Key="Ui_Dashboard_DragHint">Drag to reorder</sys:String>
+  <sys:String x:Key="Ui_Activity_UndoEditConfirm">Restore the previous values of {0}?</sys:String>
+  <sys:String x:Key="Ui_Inline_NameBox">Game name</sys:String>
+  <sys:String x:Key="Ui_Inline_VersionBox">Game version</sys:String>
+  <sys:String x:Key="Ui_Inline_SaveFailed">Could not save the edit.</sys:String>
 </ResourceDictionary>

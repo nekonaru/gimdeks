@@ -107,8 +107,9 @@ public partial class DuplicatesViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private async Task IgnoreGroupAsync(DuplicateGroup? group)
+    private async Task IgnoreGroupAsync(object? parameter)
     {
+        if (parameter is not DuplicateGroup group) return;
         if (group is null)
         {
             return;
@@ -125,8 +126,9 @@ public partial class DuplicatesViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private void SetKeeper(DuplicateMember? member)
+    private void SetKeeper(object? parameter)
     {
+        if (parameter is not DuplicateMember member) return;
         if (member is null)
         {
             return;
@@ -160,8 +162,9 @@ public partial class DuplicatesViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private async Task MergeGroupAsync(DuplicateGroup? group)
+    private async Task MergeGroupAsync(object? parameter)
     {
+        if (parameter is not DuplicateGroup group) return;
         if (group is null || group.Members.Count < 2)
         {
             return;
@@ -201,8 +204,9 @@ public partial class DuplicatesViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private async Task DeleteDuplicatesAsync(DuplicateGroup? group)
+    private async Task DeleteDuplicatesAsync(object? parameter)
     {
+        if (parameter is not DuplicateGroup group) return;
         if (group is null)
         {
             return;
@@ -226,8 +230,9 @@ public partial class DuplicatesViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private async Task EliminateDuplicatesAsync(DuplicateGroup? group)
+    private async Task EliminateDuplicatesAsync(object? parameter)
     {
+        if (parameter is not DuplicateGroup group) return;
         if (group is null)
         {
             return;

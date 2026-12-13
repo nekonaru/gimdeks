@@ -44,8 +44,9 @@ public partial class MiniPlayerViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
-    private async Task LaunchAsync(MiniGameRow? row)
+    private async Task LaunchAsync(object? parameter)
     {
+        if (parameter is not MiniGameRow row) return;
         if (row is null)
         {
             return;

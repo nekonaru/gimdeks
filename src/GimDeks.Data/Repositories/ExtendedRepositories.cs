@@ -315,15 +315,17 @@ public sealed class ActivityRepository(SqliteConnectionFactory factory) : IActiv
         var rows = await connection.QueryAsync(new CommandDefinition(
             "SELECT * FROM aktivitas ORDER BY waktu DESC, id DESC LIMIT @Count;", new { Count = count }));
         return rows.Select(r => new ActivityEntry((long)r.id, (string)r.waktu, (string)r.aksi,
-            r.game_id is null ? null : (long)r.game_id, (string)r.detail)).ToList();
+            r.game_id is null ? null : (long)r.game_id, (string)r.detail,
+            r.before_json is null ? null : (string)r.before_json,
+            r.after_json is null ? null : (string)r.after_json)).ToList();
     }
 
-    public async Task<long> AddAsync(string aksi, long? gameId, string detail, CancellationToken ct = default)
+    public async Task<long> AddAsync(string aksi, long? gameId, string detail, string? beforeJson = null, string? afterJson = null, CancellationToken ct = default)
     {
         using var connection = factory.CreateConnection();
         return await connection.ExecuteScalarAsync<long>(new CommandDefinition(
-            "INSERT INTO aktivitas (aksi, game_id, detail) VALUES (@Aksi, @GameId, @Detail); SELECT last_insert_rowid();",
-            new { Aksi = aksi, GameId = gameId, Detail = detail }, cancellationToken: ct));
+            "INSERT INTO aktivitas (aksi, game_id, detail, before_json, after_json) VALUES (@Aksi, @GameId, @Detail, @BeforeJson, @AfterJson); SELECT last_insert_rowid();",
+            new { Aksi = aksi, GameId = gameId, Detail = detail, BeforeJson = beforeJson, AfterJson = afterJson }, cancellationToken: ct));
     }
 }
 

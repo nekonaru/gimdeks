@@ -79,6 +79,9 @@ GimDeks mengelola koleksi game di banyak drive (HDD eksternal, HDD laptop, dan S
 | --- | --- |
 | **Dashboard** | Satu kartu per storage: jumlah game, total GB, sisa ruang, progress bar, dan lencana peringatan saat melebihi batas. |
 | **Daftar Game** | Tabel yang bisa diurutkan, dicari, dan difilter (status, storage, rentang ukuran) dengan virtualisasi untuk ribuan game. |
+| **Widget bisa diseret** | Atur ulang kartu Dashboard dengan menyeret judulnya. Urutan diingat. |
+| **Edit inline nama** | Ubah nama dan versi game langsung di tempat dengan klik dua kali atau F2. |
+| **Undo dari log** | Pulihkan nilai sebelumnya dari entri edit mana pun di log aktivitas. |
 | **Chip tag berwarna** | Warna tag dari Pengaturan terlihat sebagai chip di grid game. |
 | **Pilih yang dipertahankan** | Tentukan duplikat mana yang bertahan sebelum menggabungkan grup. |
 | **Target mingguan per game** | Tiap game bisa memiliki target menit mingguan sendiri. |
