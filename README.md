@@ -79,6 +79,9 @@ GimDeks manages a game collection across multiple drives (external HDDs, laptop 
 | --- | --- |
 | **Dashboard** | One card per storage: game count, GB used, remaining space, progress bar, and a badge when the storage is over its limit. |
 | **Game list** | Sortable, searchable, filterable table (status, storage, size range) with virtualization for thousands of games. |
+| **Complete highlighting** | Every match, regex match, and fuzzy letter is emphasized in the grid. |
+| **Weekly goal progress** | Dashboard tracks minutes played this week against your goal. |
+| **Safer launching** | Disconnected linked drives stop a launch with a clear reason. |
 | **System tray** | Tray icon with Quick Play, one-click backup, and optional minimize to tray. |
 | **Search highlighting** | The matched text is emphasized in the Name and Version columns. |
 | **Inline editing** | Edit size, rating and priority directly in the grid. |

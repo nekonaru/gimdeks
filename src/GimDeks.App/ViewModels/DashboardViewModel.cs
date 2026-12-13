@@ -71,6 +71,7 @@ public partial class DashboardViewModel : ObservableObject, IRefreshable
     private readonly Services.DriveService _driveService;
     private readonly ICapacitySnapshotRepository _snapshots;
     private readonly Services.AppSettingsService _settings;
+    private readonly IPlaySessionRepository _sessions;
 
     [ObservableProperty]
     private string _totalGamesText = "";
@@ -97,6 +98,15 @@ public partial class DashboardViewModel : ObservableObject, IRefreshable
     private bool _showChartCard = true;
 
     [ObservableProperty]
+    private bool _showWeeklyGoal;
+
+    [ObservableProperty]
+    private string _weeklyGoalText = "";
+
+    [ObservableProperty]
+    private double _weeklyGoalFraction;
+
+    [ObservableProperty]
     private double _journeyFraction;
 
     [ObservableProperty]
@@ -109,7 +119,7 @@ public partial class DashboardViewModel : ObservableObject, IRefreshable
 
     public event Action<Page>? JourneyActionRequested;
 
-    public DashboardViewModel(IStorageRepository storageRepository, IGameRepository gameRepository, IDriveLinkRepository driveLinks, Services.DriveService driveService, ICapacitySnapshotRepository snapshots, Services.AppSettingsService settings)
+    public DashboardViewModel(IStorageRepository storageRepository, IGameRepository gameRepository, IDriveLinkRepository driveLinks, Services.DriveService driveService, ICapacitySnapshotRepository snapshots, Services.AppSettingsService settings, IPlaySessionRepository sessions)
     {
         _storageRepository = storageRepository;
         _gameRepository = gameRepository;
@@ -117,6 +127,7 @@ public partial class DashboardViewModel : ObservableObject, IRefreshable
         _driveService = driveService;
         _snapshots = snapshots;
         _settings = settings;
+        _sessions = sessions;
     }
 
     public event Action<long>? OpenStorageGamesRequested;
@@ -210,6 +221,7 @@ public partial class DashboardViewModel : ObservableObject, IRefreshable
         StatusText = Services.Loc.Format("Ui_Dashboard_StorageCount", Storages.Count);
         UpdateJourney(games);
         await UpdateTrendAsync(totalGb);
+        await UpdateWeeklyGoalAsync();
     }
 
     [RelayCommand]
@@ -233,6 +245,33 @@ public partial class DashboardViewModel : ObservableObject, IRefreshable
         JourneyNextText = next == default
             ? Services.Loc.Get("Ui_Journey_Done")
             : Services.Loc.Format("Ui_Journey_Next", next.Label);
+    }
+
+    private async Task UpdateWeeklyGoalAsync()
+    {
+        var goal = _settings.Load().WeeklyGoalMinutes;
+        ShowWeeklyGoal = goal > 0;
+        if (!ShowWeeklyGoal)
+        {
+            return;
+        }
+        try
+        {
+            var sessions = await Task.Run(() => _sessions.GetAllAsync());
+            var weekAgo = DateTime.UtcNow.AddDays(-7);
+            var minutes = sessions
+                .Where(s => DateTime.TryParse(s.Mulai, System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AssumeUniversal, out var start)
+                    && start.ToUniversalTime() >= weekAgo)
+                .Sum(s => s.DurasiDetik) / 60;
+            WeeklyGoalFraction = Math.Min(1.0, minutes / (double)goal);
+            WeeklyGoalText = Services.Loc.Format("Ui_WeeklyGoal_Progress", minutes, goal);
+        }
+        catch (Exception exception)
+        {
+            Services.CrashLog.Write(exception);
+            ShowWeeklyGoal = false;
+        }
     }
 
     private async Task UpdateTrendAsync(double totalGb)

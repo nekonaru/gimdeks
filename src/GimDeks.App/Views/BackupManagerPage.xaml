@@ -39,6 +39,8 @@
                     <TextBlock Text="{Binding StatusText}" />
                     <TextBlock Text="{Binding PreviewText}" Opacity="0.7" FontSize="12" />
                 </StackPanel>
+                <Button Content="{DynamicResource Ui_Backup_Test}" Style="{StaticResource MaterialDesignOutlinedButton}"
+                        Command="{Binding TestSelectedCommand}" Margin="0,0,8,0" />
                 <Button Content="{DynamicResource Ui_Import_Restore}" Style="{StaticResource MaterialDesignRaisedButton}"
                         Command="{Binding RestoreCommand}" HorizontalAlignment="Right" />
             </Grid>

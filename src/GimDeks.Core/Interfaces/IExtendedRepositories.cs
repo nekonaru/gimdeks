@@ -102,6 +102,7 @@ public interface ILaunchProfileRepository
 public interface ICustomFieldRepository
 {
     Task<IReadOnlyList<CustomField>> GetAllAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<string>> GetDistinctValuesAsync(long fieldId, CancellationToken ct = default);
     Task<long> AddAsync(string nama, string tipe, CancellationToken ct = default);
     Task DeleteAsync(long id, CancellationToken ct = default);
     Task<IReadOnlyDictionary<long, string?>> GetValuesAsync(long gameId, CancellationToken ct = default);

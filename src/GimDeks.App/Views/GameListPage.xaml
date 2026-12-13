@@ -243,6 +243,7 @@
                         <DataTemplate>
                             <views:HighlightTextBlock SourceText="{Binding Game.Nama}"
                                                       SearchQuery="{Binding DataContext.SearchText, ElementName=GameListRoot}"
+                                                      UseRegex="{Binding DataContext.RegexSearch, ElementName=GameListRoot}"
                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Game.Nama}" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
@@ -252,6 +253,7 @@
                         <DataTemplate>
                             <views:HighlightTextBlock SourceText="{Binding Game.Versi}"
                                                       SearchQuery="{Binding DataContext.SearchText, ElementName=GameListRoot}"
+                                                      UseRegex="{Binding DataContext.RegexSearch, ElementName=GameListRoot}"
                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Game.Versi}" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>

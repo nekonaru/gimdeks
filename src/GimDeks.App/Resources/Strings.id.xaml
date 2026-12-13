@@ -665,4 +665,12 @@ Data yang dikirim ke internet hanya judul game. Lanjutkan?</sys:String>
   <sys:String x:Key="Ui_Tray_Exit">Keluar</sys:String>
   <sys:String x:Key="Ui_Tray_BackupDone">Backup dibuat dari tray.</sys:String>
   <sys:String x:Key="Ui_Settings_MinimizeToTray">Minimalkan ke tray</sys:String>
+  <sys:String x:Key="Ui_WeeklyGoal_Title">Target mingguan</sys:String>
+  <sys:String x:Key="Ui_WeeklyGoal_Progress">{0} dari {1} menit minggu ini</sys:String>
+  <sys:String x:Key="Ui_Launch_DriveDisconnected">Drive {0} tidak terhubung. Sambungkan sebelum meluncurkan.</sys:String>
+  <sys:String x:Key="Ui_Stats_ExportChart">Ekspor grafik PNG</sys:String>
+  <sys:String x:Key="Ui_Stats_ExportChartTitle">Simpan grafik kapasitas</sys:String>
+  <sys:String x:Key="Ui_Backup_Test">Uji backup</sys:String>
+  <sys:String x:Key="Ui_Backup_TestOk">Pemeriksaan integritas berhasil.</sys:String>
+  <sys:String x:Key="Ui_Backup_TestFailed">Pemeriksaan integritas gagal: {0}</sys:String>
 </ResourceDictionary>

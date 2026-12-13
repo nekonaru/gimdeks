@@ -4,6 +4,19 @@ Semua perubahan penting proyek ini didokumentasikan di sini. Formatnya berdasark
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mengikuti
 [Semantic Versioning](https://semver.org/).
 
+## v4.4.1
+
+Putaran penyempurnaan: highlight pencarian lengkap, progres target mingguan, peluncuran lebih aman, field kustom bertipe, ekspor grafik, dan uji backup.
+
+## Peningkatan
+
+- **Highlight lengkap.** Setiap kecocokan disorot, mode regex menyorot hasil pola, dan hasil fuzzy menyorot huruf yang cocok.
+- **Progres target mingguan.** Dashboard menampilkan menit main minggu ini dibandingkan target yang diatur.
+- **Pra-cek peluncuran.** Peluncuran ditolak dengan pesan jelas saat drive tertaut tidak terhubung.
+- **Field kustom bertipe.** Field tanggal memakai pemilih tanggal dan field pilihan menawarkan nilai yang pernah dipakai di editor game.
+- **Ekspor grafik PNG.** Bar porsi storage di halaman Statistik bisa disimpan sebagai gambar PNG.
+- **Uji backup.** Kelola Backup bisa menjalankan pemeriksaan integritas pada backup terpilih tanpa memulihkannya.
+
 ## v4.4.0
 
 Menuntaskan dua hal terakhir yang tertunda: ikon system tray dan highlight pencarian di grid.

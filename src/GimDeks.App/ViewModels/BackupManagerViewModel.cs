@@ -105,6 +105,45 @@ public partial class BackupManagerViewModel : ObservableObject, IRefreshable
     }
 
     [RelayCommand]
+    private async Task TestSelectedAsync()
+    {
+        if (SelectedBackup is null)
+        {
+            StatusText = Services.Loc.Get("Ui_Backup_SelectFirst");
+            return;
+        }
+        IsBusy = true;
+        try
+        {
+            var path = SelectedBackup.Path;
+            var result = await Task.Run(async () =>
+            {
+                await using var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+                {
+                    DataSource = path,
+                    Mode = SqliteOpenMode.ReadOnly,
+                }.ToString());
+                await connection.OpenAsync();
+                await using var command = connection.CreateCommand();
+                command.CommandText = "PRAGMA integrity_check;";
+                return await command.ExecuteScalarAsync() as string;
+            });
+            StatusText = string.Equals(result, "ok", StringComparison.OrdinalIgnoreCase)
+                ? Services.Loc.Get("Ui_Backup_TestOk")
+                : Services.Loc.Format("Ui_Backup_TestFailed", result ?? "-");
+        }
+        catch (Exception exception)
+        {
+            StatusText = Services.Loc.Format("Ui_Backup_TestFailed", exception.Message);
+            Services.CrashLog.Write(exception);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
     private async Task BackupNowAsync()
     {
         IsBusy = true;
