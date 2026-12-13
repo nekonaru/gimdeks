@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## v4.6.1
+
+Polish fixes: reliable F1 shortcut help and complete edit undo including tags and custom fields.
+
+## Improvements
+
+- **Complete edit undo.** Edit snapshots now include tags and custom field values, so undoing an edit from the activity log restores them too.
+- **Reliable shortcut help.** F1 now opens the shortcut list through a window key handler that works regardless of which control has focus.
+
+## Bug fixes
+
+- **Inline edit persistence.** Size, rating, and priority edits now capture their previous values before the binding updates the game, so every inline change is saved and recorded with a correct undo snapshot.
+
 ## v4.6.0
 
 Finish the last three deferred items: draggable dashboard widgets, inline name and version editing, and undo for edits from the activity log.
