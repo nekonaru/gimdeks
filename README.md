@@ -79,6 +79,9 @@ GimDeks manages a game collection across multiple drives (external HDDs, laptop 
 | --- | --- |
 | **Dashboard** | One card per storage: game count, GB used, remaining space, progress bar, and a badge when the storage is over its limit. |
 | **Game list** | Sortable, searchable, filterable table (status, storage, size range) with virtualization for thousands of games. |
+| **Colored tag chips** | Tag colors chosen in Settings are visible as chips in the game grid. |
+| **Choose the keeper** | Pick which duplicate survives before merging a group. |
+| **Per-game weekly target** | Each game can carry its own weekly minute goal. |
 | **Complete highlighting** | Every match, regex match, and fuzzy letter is emphasized in the grid. |
 | **Weekly goal progress** | Dashboard tracks minutes played this week against your goal. |
 | **Safer launching** | Disconnected linked drives stop a launch with a clear reason. |

@@ -59,6 +59,7 @@
                                                     <ColumnDefinition Width="110" />
                                                     <ColumnDefinition Width="140" />
                                                     <ColumnDefinition Width="150" />
+                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <Border Grid.Column="0" CornerRadius="4" Padding="4,1" Background="#20332E"
                                                         Visibility="{Binding IsKeeper, Converter={StaticResource BooleanToVisibilityConverter}}"
@@ -69,6 +70,9 @@
                                                 <TextBlock Grid.Column="2" Text="{Binding UkuranText}" VerticalAlignment="Center" />
                                                 <TextBlock Grid.Column="3" Text="{Binding StorageName}" VerticalAlignment="Center" Opacity="0.85" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Grid.Column="4" Text="{Binding StatusText}" VerticalAlignment="Center" Opacity="0.85" />
+                                                <Button Grid.Column="5" Content="{DynamicResource Ui_Duplicate_SetKeeper}" Style="{StaticResource MaterialDesignFlatButton}" Padding="6,1"
+                                                        Command="{Binding DataContext.SetKeeperCommand, ElementName=Root}"
+                                                        CommandParameter="{Binding}" />
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>

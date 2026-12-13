@@ -32,7 +32,7 @@ public sealed class AutomationService(IAutomationRuleRepository rules, IGameRepo
         StorageId = g.StorageId, AsalStorage = g.AsalStorage, Alasan = g.Alasan, Catatan = g.Catatan,
         Urutan = g.Urutan, DibuatPada = g.DibuatPada, PathExe = g.PathExe, DimainkanPada = g.DimainkanPada,
         JumlahMain = g.JumlahMain, Favorit = g.Favorit, Rating = g.Rating, Prioritas = g.Prioritas,
-        FolderPath = g.FolderPath, TotalDetik = g.TotalDetik, SelesaiMain = g.SelesaiMain,
+        FolderPath = g.FolderPath, TotalDetik = g.TotalDetik, SelesaiMain = g.SelesaiMain, TargetMinutes = g.TargetMinutes,
     };
 
     public async Task<int> ApplyAsync(CancellationToken ct = default)

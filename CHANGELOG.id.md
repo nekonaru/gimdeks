@@ -4,6 +4,22 @@ Semua perubahan penting proyek ini didokumentasikan di sini. Formatnya berdasark
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mengikuti
 [Semantic Versioning](https://semver.org/).
 
+## v4.5.0
+
+Warna tag yang terlihat, keeper duplikat bisa dipilih, nilai kustom di detail, target mingguan per game, dan tray sekali klik.
+
+## Fitur baru
+
+- **Chip tag berwarna.** Tag muncul sebagai chip berwarna di grid game memakai warna yang dipilih di Pengaturan, dengan kontras teks yang terbaca.
+- **Pilih yang dipertahankan.** Anggota duplikat mana pun bisa ditandai sebagai keeper sebelum menggabungkan atau menghapus anggota lain dalam grup.
+- **Nilai kustom di detail.** Field kustom yang terdefinisi beserta nilainya untuk game tersebut tampil di jendela detail.
+- **Target mingguan per game.** Tiap game bisa memiliki target menit mingguan sendiri, ditampilkan terhadap waktu main minggu ini di jendela detail.
+- **Tray sekali klik.** Klik sekali pada ikon tray memulihkan jendela utama.
+
+## Peningkatan
+
+- **Skema versi 11.** Menambah target menit mingguan per game dengan backup upgrade otomatis yang sudah ada.
+
 ## v4.4.1
 
 Putaran penyempurnaan: highlight pencarian lengkap, progres target mingguan, peluncuran lebih aman, field kustom bertipe, ekspor grafik, dan uji backup.

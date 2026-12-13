@@ -34,6 +34,12 @@ public sealed class SaveRow
     public required SaveGameEntry Entry { get; init; }
 }
 
+public sealed class CustomValueRow
+{
+    public required string Nama { get; init; }
+    public required string Nilai { get; init; }
+}
+
 public sealed class ModRow
 {
     public required ModEntry Entry { get; init; }
@@ -61,9 +67,10 @@ public partial class GameDetailViewModel : ObservableObject
     private readonly ILaunchProfileRepository _profiles;
     private readonly ISaveGameRepository _saves;
     private readonly IModRepository _mods;
+    private readonly ICustomFieldRepository _customFields;
 
     public GameDetailViewModel(Game game, IGameRepository games, IGameNoteRepository notes,
-        IGameImageRepository images, IPlaySessionRepository sessions, Services.SessionTrackerService tracker, ILaunchProfileRepository profiles, ISaveGameRepository saves, IModRepository mods)
+        IGameImageRepository images, IPlaySessionRepository sessions, Services.SessionTrackerService tracker, ILaunchProfileRepository profiles, ISaveGameRepository saves, IModRepository mods, ICustomFieldRepository customFields)
     {
         Game = game;
         _games = games;
@@ -74,6 +81,7 @@ public partial class GameDetailViewModel : ObservableObject
         _profiles = profiles;
         _saves = saves;
         _mods = mods;
+        _customFields = customFields;
     }
 
     public Game Game { get; }
@@ -83,6 +91,7 @@ public partial class GameDetailViewModel : ObservableObject
     public ObservableCollection<LaunchProfileRow> Profiles { get; } = new();
     public ObservableCollection<SaveRow> SaveGames { get; } = new();
     public ObservableCollection<ModRow> Mods { get; } = new();
+    public ObservableCollection<CustomValueRow> CustomValues { get; } = new();
 
     [ObservableProperty]
     private string _selectedImagePath = "";
@@ -137,6 +146,20 @@ public partial class GameDetailViewModel : ObservableObject
                 Profiles.Add(new LaunchProfileRow { Profile = profile });
             }
 
+            CustomValues.Clear();
+            var definedFields = await _customFields.GetAllAsync();
+            if (definedFields.Count > 0)
+            {
+                var fieldValues = await _customFields.GetValuesAsync(Game.Id);
+                foreach (var defined in definedFields)
+                {
+                    if (fieldValues.TryGetValue(defined.Id, out var value) && !string.IsNullOrWhiteSpace(value))
+                    {
+                        CustomValues.Add(new CustomValueRow { Nama = defined.Nama, Nilai = value });
+                    }
+                }
+            }
+
             SaveGames.Clear();
             foreach (var save in await _saves.GetByGameAsync(Game.Id))
             {
@@ -174,8 +197,13 @@ public partial class GameDetailViewModel : ObservableObject
             .Where(s => DateTime.TryParse(s.Mulai, System.Globalization.CultureInfo.InvariantCulture,
                 System.Globalization.DateTimeStyles.AssumeUniversal, out var start) && start.ToUniversalTime() >= weekAgo)
             .Sum(s => s.DurasiDetik);
-        return Services.Loc.Format("Ui_Detail_SessionStats",
+        var text = Services.Loc.Format("Ui_Detail_SessionStats",
             sessions.Count, FormatMinutes((int)Math.Round(average)), FormatMinutes(longest), FormatMinutes(thisWeek));
+        if (Game.TargetMinutes > 0)
+        {
+            text += " | " + Services.Loc.Format("Ui_Detail_TargetProgress", thisWeek / 60, Game.TargetMinutes);
+        }
+        return text;
     }
 
     [RelayCommand]

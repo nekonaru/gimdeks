@@ -673,4 +673,9 @@ Only the game title is sent to the internet. Continue?</sys:String>
   <sys:String x:Key="Ui_Backup_Test">Test backup</sys:String>
   <sys:String x:Key="Ui_Backup_TestOk">Integrity check passed.</sys:String>
   <sys:String x:Key="Ui_Backup_TestFailed">Integrity check failed: {0}</sys:String>
+  <sys:String x:Key="Ui_GameDialog_TargetMinutes">Weekly target minutes per game (0 = none)</sys:String>
+  <sys:String x:Key="Ui_Detail_TargetProgress">{0} of {1} target minutes this week</sys:String>
+  <sys:String x:Key="Ui_Detail_CustomValues">Custom fields</sys:String>
+  <sys:String x:Key="Ui_Duplicate_SetKeeper">Keep this</sys:String>
+  <sys:String x:Key="Ui_Duplicate_KeeperSet">{0} is now the keeper.</sys:String>
 </ResourceDictionary>

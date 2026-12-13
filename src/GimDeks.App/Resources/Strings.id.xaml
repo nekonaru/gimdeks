@@ -673,4 +673,9 @@ Data yang dikirim ke internet hanya judul game. Lanjutkan?</sys:String>
   <sys:String x:Key="Ui_Backup_Test">Uji backup</sys:String>
   <sys:String x:Key="Ui_Backup_TestOk">Pemeriksaan integritas berhasil.</sys:String>
   <sys:String x:Key="Ui_Backup_TestFailed">Pemeriksaan integritas gagal: {0}</sys:String>
+  <sys:String x:Key="Ui_GameDialog_TargetMinutes">Target menit mingguan per game (0 = tidak ada)</sys:String>
+  <sys:String x:Key="Ui_Detail_TargetProgress">{0} dari target {1} menit minggu ini</sys:String>
+  <sys:String x:Key="Ui_Detail_CustomValues">Field kustom</sys:String>
+  <sys:String x:Key="Ui_Duplicate_SetKeeper">Pertahankan ini</sys:String>
+  <sys:String x:Key="Ui_Duplicate_KeeperSet">{0} kini dipertahankan.</sys:String>
 </ResourceDictionary>

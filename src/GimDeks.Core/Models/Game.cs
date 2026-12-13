@@ -22,4 +22,5 @@ public sealed class Game
     public int Prioritas { get; set; }
     public string? FolderPath { get; set; }
     public int TotalDetik { get; set; }
+    public int TargetMinutes { get; set; }
 }

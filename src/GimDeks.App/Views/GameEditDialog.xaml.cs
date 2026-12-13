@@ -60,6 +60,7 @@ public partial class GameEditDialog : Window
                 .First(r => r.Value == Math.Clamp(original.Rating, 0, 5));
             PrioritasTextBox.Text = original.Prioritas.ToString(CultureInfo.InvariantCulture);
             FolderTextBox.Text = original.FolderPath ?? "";
+            TargetMinutesTextBox.Text = original.TargetMinutes.ToString(CultureInfo.InvariantCulture);
             SelesaiCheckBox.IsChecked = original.SelesaiMain;
         }
         else
@@ -218,6 +219,7 @@ public partial class GameEditDialog : Window
             Rating = RatingComboBox.SelectedItem is RatingOption rating ? rating.Value : 0,
             Prioritas = int.TryParse(PrioritasTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var prioritas) ? prioritas : 0,
             FolderPath = NullIfEmpty(FolderTextBox.Text),
+            TargetMinutes = int.TryParse(TargetMinutesTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var target) && target >= 0 ? target : 0,
             JumlahMain = _original?.JumlahMain ?? 0,
             DimainkanPada = _original?.DimainkanPada,
             TotalDetik = _original?.TotalDetik ?? 0,

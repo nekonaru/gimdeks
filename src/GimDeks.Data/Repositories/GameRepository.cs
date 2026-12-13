@@ -32,8 +32,8 @@ public sealed class GameRepository : IGameRepository
     public async Task<long> AddAsync(Game game, CancellationToken ct = default)
     {
         const string sql = """
-            INSERT INTO game (nama, versi, ukuran_gb, status, storage_id, asal_storage, alasan, catatan, urutan, selesai, path_exe, dimainkan_pada, jumlah_main, favorit, rating, prioritas, folder_path, total_detik)
-            VALUES (@Nama, @Versi, @UkuranGb, @Status, @StorageId, @AsalStorage, @Alasan, @Catatan, @Urutan, @SelesaiMain, @PathExe, @DimainkanPada, @JumlahMain, @Favorit, @Rating, @Prioritas, @FolderPath, @TotalDetik);
+            INSERT INTO game (nama, versi, ukuran_gb, status, storage_id, asal_storage, alasan, catatan, urutan, selesai, path_exe, dimainkan_pada, jumlah_main, favorit, rating, prioritas, folder_path, total_detik, target_minutes)
+            VALUES (@Nama, @Versi, @UkuranGb, @Status, @StorageId, @AsalStorage, @Alasan, @Catatan, @Urutan, @SelesaiMain, @PathExe, @DimainkanPada, @JumlahMain, @Favorit, @Rating, @Prioritas, @FolderPath, @TotalDetik, @TargetMinutes);
             SELECT last_insert_rowid();
             """;
         using var connection = _factory.CreateConnection();
@@ -54,8 +54,8 @@ public sealed class GameRepository : IGameRepository
         {
             var id = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
                 """
-                INSERT INTO game (nama, versi, ukuran_gb, status, storage_id, asal_storage, alasan, catatan, urutan, selesai, path_exe, dimainkan_pada, jumlah_main, favorit, rating, prioritas, folder_path, total_detik)
-                VALUES (@Nama, @Versi, @UkuranGb, @Status, @StorageId, @AsalStorage, @Alasan, @Catatan, @Urutan, @SelesaiMain, @PathExe, @DimainkanPada, @JumlahMain, @Favorit, @Rating, @Prioritas, @FolderPath, @TotalDetik);
+                INSERT INTO game (nama, versi, ukuran_gb, status, storage_id, asal_storage, alasan, catatan, urutan, selesai, path_exe, dimainkan_pada, jumlah_main, favorit, rating, prioritas, folder_path, total_detik, target_minutes)
+                VALUES (@Nama, @Versi, @UkuranGb, @Status, @StorageId, @AsalStorage, @Alasan, @Catatan, @Urutan, @SelesaiMain, @PathExe, @DimainkanPada, @JumlahMain, @Favorit, @Rating, @Prioritas, @FolderPath, @TotalDetik, @TargetMinutes);
                 SELECT last_insert_rowid();
                 """,
                 Params(game), transaction, cancellationToken: ct));
@@ -89,7 +89,7 @@ public sealed class GameRepository : IGameRepository
             UPDATE game SET nama = @Nama, versi = @Versi, ukuran_gb = @UkuranGb, status = @Status,
                 storage_id = @StorageId, asal_storage = @AsalStorage, alasan = @Alasan, catatan = @Catatan, urutan = @Urutan, selesai = @SelesaiMain,
                 path_exe = @PathExe, dimainkan_pada = @DimainkanPada, jumlah_main = @JumlahMain,
-                favorit = @Favorit, rating = @Rating, prioritas = @Prioritas, folder_path = @FolderPath, total_detik = @TotalDetik
+                favorit = @Favorit, rating = @Rating, prioritas = @Prioritas, folder_path = @FolderPath, total_detik = @TotalDetik, target_minutes = @TargetMinutes
             WHERE id = @Id;
             """;
         using var connection = _factory.CreateConnection();
@@ -186,6 +186,7 @@ public sealed class GameRepository : IGameRepository
         Prioritas = game.Prioritas,
         FolderPath = game.FolderPath,
         TotalDetik = game.TotalDetik,
+        TargetMinutes = game.TargetMinutes,
     };
 
     private static Game Map(dynamic row) => new()
@@ -213,5 +214,6 @@ public sealed class GameRepository : IGameRepository
         Prioritas = row.prioritas is null ? 0 : Convert.ToInt32(row.prioritas, System.Globalization.CultureInfo.InvariantCulture),
         FolderPath = row.folder_path is null ? null : (string)row.folder_path,
         TotalDetik = row.total_detik is null ? 0 : Convert.ToInt32(row.total_detik, System.Globalization.CultureInfo.InvariantCulture),
+        TargetMinutes = row.target_minutes is null ? 0 : Convert.ToInt32(row.target_minutes, System.Globalization.CultureInfo.InvariantCulture),
     };
 }

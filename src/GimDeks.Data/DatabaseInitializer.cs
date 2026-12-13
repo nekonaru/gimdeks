@@ -246,6 +246,11 @@ public sealed class DatabaseInitializer
         ALTER TABLE storage ADD COLUMN folder_path TEXT;
         ALTER TABLE tag ADD COLUMN color TEXT;
         """,
+
+        // 11: per-game weekly play target in minutes
+        """
+        ALTER TABLE game ADD COLUMN target_minutes INTEGER NOT NULL DEFAULT 0;
+        """,
     };
 
     private readonly SqliteConnectionFactory _factory;
