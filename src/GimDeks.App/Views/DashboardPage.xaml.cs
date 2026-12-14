@@ -152,6 +152,7 @@ public partial class DashboardPage : UserControl
             }
             _dragging = true;
             _dragBorder.Opacity = 0.55;
+            _dragBorder.CaptureMouse();
             _ghostRect = new Rect(position.X - _dragBorder.ActualWidth / 2, position.Y - 12, _dragBorder.ActualWidth, _dragBorder.ActualHeight);
             var layer = AdornerLayer.GetAdornerLayer(this);
             if (layer is not null)
@@ -180,14 +181,25 @@ public partial class DashboardPage : UserControl
             {
                 var dragged = _dragBorder;
                 var position = e.GetPosition(this);
-                var hit = VisualTreeHelper.HitTest(this, position)?.VisualHit;
-                var target = FindWidgetBorder(hit);
-                if (target is not null && !ReferenceEquals(target, dragged))
+                Border? target = null;
+                var targetTop = 0.0;
+                var bestDistance = double.MaxValue;
+                foreach (var candidate in WidgetBorders().Where(b => !ReferenceEquals(b, dragged)))
+                {
+                    var top = candidate.TransformToAncestor(this).Transform(new Point(0, 0)).Y;
+                    var distance = Math.Abs(position.Y - (top + candidate.ActualHeight / 2));
+                    if (distance < bestDistance)
+                    {
+                        bestDistance = distance;
+                        target = candidate;
+                        targetTop = top;
+                    }
+                }
+                if (target is not null)
                 {
                     var widgets = WidgetBorders();
                     widgets.Remove(dragged);
                     var targetIndex = widgets.IndexOf(target);
-                    var targetTop = target.TransformToAncestor(this).Transform(new Point(0, 0)).Y;
                     var after = position.Y > targetTop + target.ActualHeight / 2;
                     widgets.Insert(after ? targetIndex + 1 : targetIndex, dragged);
                     var keys = widgets.Select(b => ((string)b.Tag)["widget:".Length..]).ToList();
@@ -206,15 +218,25 @@ public partial class DashboardPage : UserControl
             if (_dragBorder is not null)
             {
                 _dragBorder.Opacity = 1;
+                if (_dragBorder.IsMouseCaptured)
+                {
+                    _dragBorder.ReleaseMouseCapture();
+                }
             }
             _dragBorder = null;
             _dragging = false;
         }
     }
 
-    private sealed class GhostAdorner(UIElement adorned, Rect rect) : Adorner(adorned)
+    private sealed class GhostAdorner : Adorner
     {
-        public Rect Rect { get; set; } = rect;
+        public GhostAdorner(UIElement adorned, Rect rect) : base(adorned)
+        {
+            Rect = rect;
+            IsHitTestVisible = false;
+        }
+
+        public Rect Rect { get; set; }
 
         protected override void OnRender(DrawingContext context)
         {

@@ -9,9 +9,9 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>GimDeks.App</RootNamespace>
-    <Version>4.6.1</Version>
-    <AssemblyVersion>4.6.1.1</AssemblyVersion>
-    <FileVersion>4.6.1.1</FileVersion>
+    <Version>4.6.2</Version>
+    <AssemblyVersion>4.6.2.1</AssemblyVersion>
+    <FileVersion>4.6.2.1</FileVersion>
     <ApplicationIcon>assets\gimdeks.ico</ApplicationIcon>
     <AssemblyName>GimDeks</AssemblyName>
     <Company>Nicolas Dwi Dharma</Company>

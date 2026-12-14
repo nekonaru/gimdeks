@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <RootNamespace>GimDeks.Data</RootNamespace>
-    <Version>4.6.1</Version>
+    <Version>4.6.2</Version>
   </PropertyGroup>
 
   <ItemGroup>
