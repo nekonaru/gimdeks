@@ -4,6 +4,19 @@ Semua perubahan penting proyek ini didokumentasikan di sini. Formatnya berdasark
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mengikuti
 [Semantic Versioning](https://semver.org/).
 
+## v4.6.2
+
+Seret widget Dashboard yang andal, penyalinan mode portabel di latar belakang, dan dekode cover yang lebih ringan.
+
+## Peningkatan
+
+- **Salin portabel latar belakang.** Mengaktifkan atau menonaktifkan mode portabel kini menjalankan seluruh penyalinan file di thread latar belakang, sehingga jendela tetap responsif saat pemindahan besar.
+- **Gambar cover lebih ringan.** Cover didekode selebar 320 piksel, bukan ukuran penuh, sehingga penggunaan memori turun saat menggulir koleksi besar.
+
+## Perbaikan bug
+
+- **Drop widget Dashboard.** Melepas widget yang diseret kini selalu terdaftar: drag menangkap mouse dan kerangka ghost tidak lagi menghalangi titik drop, sehingga urutan kartu yang baru selalu tersimpan.
+
 ## v4.6.1
 
 Perbaikan penyempurnaan: bantuan shortcut F1 yang andal dan undo edit lengkap termasuk tag dan field kustom.

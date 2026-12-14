@@ -29,7 +29,7 @@ public sealed class GameIdToCoverConverter : IValueConverter
             var stamp = System.IO.File.GetLastWriteTimeUtc(path).Ticks;
             var key = path + "|" + stamp;
             var lazy = Cache.GetOrAdd(key, k => new Lazy<BitmapImage?>(() => Load(k)));
-            if (Cache.Count > MaxEntries)
+            if (Cache.Count > MaxEntries + 64)
             {
                 Trim();
             }
@@ -63,6 +63,7 @@ public sealed class GameIdToCoverConverter : IValueConverter
         var image = new BitmapImage();
         image.BeginInit();
         image.CacheOption = BitmapCacheOption.OnLoad;
+        image.DecodePixelWidth = 320;
         image.UriSource = new Uri(path, UriKind.Absolute);
         image.EndInit();
         image.Freeze();

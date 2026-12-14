@@ -32,7 +32,9 @@ public sealed class PortableModeService
     private string CurrentRoot => DatabasePaths.AppDataDirectory;
 
     /// <summary>Enable portable mode: copy the user-profile data next to the exe.</summary>
-    public async Task<string> EnableAsync()
+    public Task<string> EnableAsync() => Task.Run(EnableCore);
+
+    private string EnableCore()
     {
         if (IsPortable)
         {
@@ -45,14 +47,16 @@ public sealed class PortableModeService
             throw new InvalidOperationException(Services.Loc.Get("Ui_Portable_TargetOccupied"));
         }
 
-        await CopyDirectoryAsync(CurrentRoot, target);
+        CopyDirectorySync(CurrentRoot, target);
         VerifyCopy(CurrentRoot, target);
         return target;
     }
 
     /// <summary>Disable portable mode: move the portable data back to the user profile.
     /// The existing profile copy is kept as a timestamped sibling backup until the copy succeeds.</summary>
-    public async Task<string> DisableAsync()
+    public Task<string> DisableAsync() => Task.Run(DisableCore);
+
+    private string DisableCore()
     {
         if (!IsPortable)
         {
@@ -70,7 +74,7 @@ public sealed class PortableModeService
 
         try
         {
-            await CopyDirectoryAsync(source, target);
+            CopyDirectorySync(source, target);
             VerifyCopy(source, target);
             Directory.Delete(source, recursive: true);
             if (backup is not null)
@@ -146,7 +150,7 @@ public sealed class PortableModeService
         }
     }
 
-    private static async Task CopyDirectoryAsync(string source, string target)
+    private static void CopyDirectorySync(string source, string target)
     {
         if (!Directory.Exists(source))
         {
@@ -175,7 +179,7 @@ public sealed class PortableModeService
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-            await Task.Run(() => File.Copy(fullFile, destination, overwrite: true));
+            File.Copy(fullFile, destination, overwrite: true);
         }
     }
 }

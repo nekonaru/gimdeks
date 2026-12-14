@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## v4.6.2
+
+Reliable dashboard widget dragging, background portable-mode copy, and lighter cover decoding.
+
+## Improvements
+
+- **Background portable copy.** Enabling or disabling portable mode now runs the whole file copy on a background thread, so the window stays responsive during large moves.
+- **Lighter cover images.** Covers are decoded at 320 pixels wide instead of full size, which cuts memory use when scrolling large collections.
+
+## Bug fixes
+
+- **Dashboard widget drop.** Dropping a dragged widget now registers reliably: the drag captures the mouse and the ghost outline no longer blocks the drop point, so the new card order is saved every time.
+
 ## v4.6.1
 
 Polish fixes: reliable F1 shortcut help and complete edit undo including tags and custom fields.
